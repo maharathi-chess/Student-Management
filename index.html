@@ -1,0 +1,2211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Maharathi Student Management</title>
+<meta name="theme-color" content="#1a73e8" />
+<meta name="description" content="Maharathi Student Management — attendance, fees and student records." />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+<link rel="apple-touch-icon" href="./icons/icon-192.png" />
+<style>
+  :root {
+    --primary: #1a73e8;
+    --primary-dark: #1557b0;
+    --green: #16a34a;
+    --green-bg: #dcfce7;
+    --red: #dc2626;
+    --red-bg: #fee2e2;
+    --amber: #d97706;
+    --amber-bg: #fef3c7;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; justify-content: center; }
+
+  .app-shell {
+    width: 100%;
+    max-width: 480px;
+    min-height: 100vh;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    padding-bottom: 114px;
+  }
+
+  /* Header */
+  .app-header {
+    background: var(--primary);
+    color: #fff;
+    padding: 13px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+  }
+  .app-header h1 { font-size: 17px; font-weight: 700; }
+  .header-actions { display: flex; gap: 7px; align-items: center; }
+  .btn-hdr {
+    background: #fff;
+    color: var(--primary);
+    border: none;
+    padding: 6px 11px;
+    border-radius: 18px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-pencil {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.65);
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+  .btn-pencil.unlocked {
+    background: #fef08a;
+    color: #0f172a;
+    border-color: #fef08a;
+    box-shadow: 0 0 0 3px rgba(254, 240, 138, 0.35);
+  }
+
+  /* Lock Banner */
+  .lock-banner {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .lock-banner.locked { background: var(--amber-bg); color: #92400e; border-bottom: 1px solid #fde68a; }
+  .lock-banner.unlocked { background: var(--green-bg); color: #166534; border-bottom: 1px solid #bbf7d0; }
+
+  /* Content */
+  .content { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+
+  /* Date Bar */
+  .date-bar {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid var(--border);
+  }
+  .date-nav-btn {
+    background: #eff6ff;
+    color: var(--primary);
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .date-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .date-input-wrap { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  .date-input-wrap input[type="date"] {
+    border: none;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    background: transparent;
+    text-align: center;
+  }
+  .date-display-pill { font-size: 12px; font-weight: 700; color: var(--primary); }
+  .date-sub { font-size: 10px; color: var(--muted); }
+
+  /* Search */
+  .search-box { position: relative; }
+  .search-box input {
+    width: 100%;
+    padding: 10px 12px 10px 35px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    font-size: 14px;
+    outline: none;
+  }
+  .search-box input:focus { border-color: var(--primary); }
+  .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+
+  /* Student List */
+  .student-list { display: flex; flex-direction: column; gap: 7px; }
+  .student-row {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .student-info { flex: 1; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+  .student-name { font-size: 15px; font-weight: 600; color: var(--text); text-decoration: underline; text-decoration-color: #cbd5e1; text-underline-offset: 3px; }
+  .student-meta { font-size: 11px; color: var(--muted); }
+  .badge-red { color: var(--red); font-weight: 700; }
+  .badge-green { color: var(--green); font-weight: 700; }
+
+  /* Checkbox */
+  .checkbox-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 2px solid #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    font-weight: bold;
+    color: transparent;
+    background: #fff;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.12s;
+  }
+  .checkbox-btn.checked { background: var(--green); border-color: var(--green); color: #fff; }
+  .checkbox-btn.disabled-box { opacity: 0.55; cursor: not-allowed; }
+
+  /* Sticky Attendance Counter */
+  .present-footer {
+    position: fixed;
+    bottom: 58px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    background: #0f172a;
+    color: #fff;
+    padding: 9px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    z-index: 9;
+  }
+  .present-count {
+    background: var(--green);
+    color: #fff;
+    padding: 3px 11px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  /* Cards & Controls */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card-title { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+
+  .dropdown-results {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    max-height: 125px;
+    overflow-y: auto;
+    background: #fff;
+  }
+  .dropdown-item {
+    padding: 9px 12px;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .dropdown-item:last-child { border-bottom: none; }
+  .dropdown-item:hover { background: #eff6ff; }
+
+  .selected-student-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .selected-header { display: flex; justify-content: space-between; align-items: center; }
+  .pill { padding: 4px 11px; border-radius: 20px; font-size: 14px; font-weight: 800; }
+  .pill-red { background: var(--red-bg); color: var(--red); }
+  .pill-green { background: var(--green-bg); color: var(--green); }
+  .pill-neutral { background: #e2e8f0; color: #475569; }
+
+  .last-fee-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .field label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    background: #fff;
+    color: var(--text);
+  }
+  .field textarea {
+    resize: vertical;
+    min-height: 70px;
+    line-height: 1.4;
+  }
+  .field textarea:focus,
+  .field input:focus,
+  .field select:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+  .field-hint { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .btn-ok {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 10px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .btn-excel {
+    background: #15803d;
+    color: #fff;
+    border: none;
+    padding: 10px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    width: 100%;
+  }
+  .btn-secondary {
+    background: #f1f5f9;
+    color: var(--text);
+    border: 1px solid #cbd5e1;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn-deactivate {
+    width: 100%;
+    background: var(--red-bg);
+    color: var(--red);
+    border: 1px solid #fecaca;
+    padding: 9px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-activate {
+    width: 100%;
+    background: var(--green-bg);
+    color: var(--green);
+    border: 1px solid #bbf7d0;
+    padding: 9px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-delete-db {
+    width: 100%;
+    background: #991b1b;
+    color: #ffffff;
+    border: 1px solid #7f1d1d;
+    padding: 9px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-undo {
+    width: 100%;
+    background: var(--amber-bg);
+    color: #92400e;
+    border: 1px solid #fcd34d;
+    padding: 9px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-undo:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .report-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .btn-report {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    text-align: center;
+  }
+  .btn-report.active { background: #eff6ff; border-color: var(--primary); color: var(--primary); }
+
+  .collection-summary-box {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-radius: 9px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: #065f46;
+  }
+  .collection-total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .collection-mode-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 400;
+    font-size: 13px;
+    color: #064e3b;
+  }
+
+  .paid-list-item {
+    padding: 9px 11px;
+    border-radius: 9px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .paid-list-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .mode-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 12px;
+    background: #e2e8f0;
+    color: #334155;
+  }
+
+  /* Fee History List inside Modal */
+  .history-list { display: flex; flex-direction: column; gap: 6px; }
+  .history-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    font-size: 13px;
+  }
+
+  /* Calendar Grid inside Modal */
+  .cal-header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+  .cal-dow { font-size: 10px; font-weight: 700; color: var(--muted); padding: 4px 0; }
+  .cal-day {
+    padding: 7px 2px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #f8fafc;
+    color: #94a3b8;
+  }
+  .cal-day.present {
+    background: var(--green-bg);
+    color: var(--green);
+    font-weight: 800;
+    border: 1px solid #86efac;
+  }
+  .cal-day.empty { background: transparent; }
+
+  /* 3-Tab Bottom Nav */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    padding: 6px 0;
+    z-index: 10;
+  }
+  .nav-btn {
+    background: none;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .nav-btn.active { color: var(--primary); }
+  .nav-icon { font-size: 18px; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 30;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 16px;
+    padding: 18px;
+    width: 100%;
+    max-width: 420px;
+    max-height: 88vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .modal input {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .error-msg { color: var(--red); font-size: 12px; font-weight: 600; display: none; }
+
+  .toast {
+    position: fixed;
+    bottom: 118px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e293b;
+    color: #fff;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 40;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+  .hidden { display: none !important; }
+
+  .install-banner {
+    position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%);
+    width: min(456px, calc(100% - 24px)); background: #0f172a; color: #fff;
+    border-radius: 14px; padding: 12px; display: flex; align-items: center;
+    gap: 10px; box-shadow: 0 8px 28px rgba(0,0,0,.24); z-index: 60;
+  }
+  .install-banner[hidden] { display: none !important; }
+  .install-banner-text { flex: 1; font-size: 12px; line-height: 1.35; }
+  .install-banner-text strong { display: block; font-size: 13px; margin-bottom: 2px; }
+  .install-action { border: 0; border-radius: 9px; padding: 9px 12px; background: #fff;
+    color: #1a73e8; font-size: 12px; font-weight: 800; white-space: nowrap; }
+  .install-dismiss { border: 0; background: transparent; color: #cbd5e1; font-size: 20px; padding: 0 3px; }
+
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- HEADER -->
+  <div class="app-header">
+    <h1 id="headerTitle">Attendance</h1>
+    <div class="header-actions" id="attendanceHeaderActions">
+      <button class="btn-pencil" id="pencilBtn" title="Toggle Attendance Edit Mode" onclick="togglePencilMode()">✏️</button>
+      <button class="btn-hdr" onclick="openAddModal()">+ Add</button>
+    </div>
+  </div>
+
+  <!-- PENCIL LOCK STATUS BANNER (ATTENDANCE PAGE) -->
+  <div class="lock-banner locked" id="lockBanner">
+    <span id="lockBannerText">🔒 View Mode — Tap ✏️ to mark/edit attendance</span>
+    <span style="font-size:11px;">IndexedDB • Tap name = Calendar</span>
+  </div>
+
+  <!-- PAGE 1: ATTENDANCE -->
+  <div class="content" id="attendancePage">
+    <div class="date-bar">
+      <button class="date-nav-btn" id="prevDayBtn" onclick="shiftDate(-1)">◀</button>
+      <div class="date-input-wrap">
+        <span class="date-display-pill" id="attFormattedDate">07-Dec-2026</span>
+        <input type="date" id="attendanceDate" onchange="onDateInputChange()" />
+        <span class="date-sub" id="dateHint">Today • 2-year history supported</span>
+      </div>
+      <button class="date-nav-btn" id="nextDayBtn" onclick="shiftDate(1)">▶</button>
+    </div>
+
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="attSearch" placeholder="Search student by name..." oninput="renderAttendance()" />
+    </div>
+
+    <div class="student-list" id="attendanceList"></div>
+  </div>
+
+  <!-- STICKY ATTENDANCE PRESENT COUNTER -->
+  <div class="present-footer" id="attendanceFooter">
+    <span>Students Present on Selected Date</span>
+    <span class="present-count" id="presentCountBadge">0 / 0</span>
+  </div>
+
+  <!-- PAGE 2: FEE RECORD -->
+  <div class="content hidden" id="feePage">
+    <!-- 1. Search & Enter Fee -->
+    <div class="card">
+      <div class="card-title">1. Search Student & Record Fee</div>
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="feeSearch" placeholder="Type student name to search..." oninput="onFeeSearchInput()" />
+      </div>
+      <div class="dropdown-results hidden" id="feeSearchResults"></div>
+
+      <div class="selected-student-box hidden" id="selectedStudentCard">
+        <div class="selected-header">
+          <div>
+            <strong id="selStudentName" style="font-size:15px;">Student</strong>
+            <div style="font-size:11px; color:var(--muted);" id="selStudentStats"></div>
+          </div>
+          <span class="pill" id="selStudentBadge">0</span>
+        </div>
+
+        <div class="last-fee-box" id="lastFeeLabel">
+          <span>Last Fee: None recorded</span>
+          <span>Date: —</span>
+        </div>
+
+        <button class="btn-secondary" onclick="openFeeHistoryModal()">📜 Show Fee History (Last 2 Years)</button>
+
+        <div class="field">
+          <label>Fee Amount (₹)</label>
+          <input type="number" id="feeAmountInput" placeholder="e.g. 2800" />
+        </div>
+
+        <div class="field">
+          <label for="feePaymentModeSelect">Payment Mode</label>
+          <select id="feePaymentModeSelect">
+            <option value="UPI" selected>UPI</option>
+            <option value="Cash">Cash</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Number of Classes</label>
+          <input type="number" id="feeClassesInput" placeholder="e.g. 12" />
+        </div>
+
+        <div class="field">
+          <label>Payment Date (Defaults to Today — pick past date for older fees)</label>
+          <input type="date" id="feeDateInput" onchange="updateFeeDateHint()" />
+          <div class="field-hint" id="feeDateHint">Selected date: 07-Dec-2026</div>
+        </div>
+        <button class="btn-ok" onclick="submitFeePayment()">OK (Save Fee)</button>
+      </div>
+    </div>
+
+    <!-- 2. Total Collection Date Filter -->
+    <div class="card">
+      <div class="card-title">2. Total Collection (From – To Date)</div>
+      <div class="input-row">
+        <div class="field">
+          <label>From Date</label>
+          <input type="date" id="colFromDate" onchange="updateCollectionHints(); renderCollection();" />
+          <div class="field-hint" id="colFromHint"></div>
+        </div>
+        <div class="field">
+          <label>To Date</label>
+          <input type="date" id="colToDate" onchange="updateCollectionHints(); renderCollection();" />
+          <div class="field-hint" id="colToHint"></div>
+        </div>
+      </div>
+      <div class="collection-summary-box">
+        <div class="collection-total-row">
+          <span>Total Collection:</span>
+          <span id="totalCollectionAmount">₹0</span>
+        </div>
+        <div class="collection-mode-row">
+          <span>Cash</span>
+          <span id="cashCollectionAmount">₹0</span>
+        </div>
+        <div class="collection-mode-row">
+          <span>UPI</span>
+          <span id="upiCollectionAmount">₹0</span>
+        </div>
+      </div>
+      <button class="btn-secondary" onclick="openPaidListModal()">See Full List</button>
+    </div>
+
+    <!-- 3. Student Lists: Pending, Paid, Deactivated -->
+    <div class="card">
+      <div class="card-title">3. Student Lists</div>
+      <div class="report-grid">
+        <button class="btn-report active" id="tabPending" onclick="switchReportTab('pending')">Pending Fee</button>
+        <button class="btn-report" id="tabPaid" onclick="switchReportTab('paid')">Paid Fee</button>
+        <button class="btn-report" id="tabInactive" onclick="switchReportTab('inactive')">Deactivated</button>
+      </div>
+      <div id="reportListContainer" style="display:flex; flex-direction:column; gap:6px; margin-top:2px;"></div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: EDIT -->
+  <div class="content hidden" id="editPage">
+    <!-- 1. Search & Edit Student Name, Comment & Active Status -->
+    <div class="card">
+      <div class="card-title">1. Search & Edit Student</div>
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="editSearch" placeholder="Search student name..." oninput="renderEditSearch()" />
+      </div>
+      <div class="dropdown-results" id="editSearchResults"></div>
+
+      <div class="selected-student-box hidden" id="editStudentFormCard">
+        <div class="selected-header">
+          <strong id="editCurrentTitle" style="font-size:14px;">Selected Student</strong>
+          <span class="pill pill-neutral" id="editStatusBadge">Active</span>
+        </div>
+
+        <div class="field">
+          <label for="editPageNameInput">Student Name (Edit Spelling)</label>
+          <input type="text" id="editPageNameInput" oninput="document.getElementById('editPageDupError').style.display='none'" />
+        </div>
+        <div class="error-msg" id="editPageDupError">⚠️ Another student already has this name.</div>
+
+        <div class="field">
+          <label for="editPageCommentInput">Student Comment / Notes (Optional)</label>
+          <textarea id="editPageCommentInput" placeholder="Write any note or comment about this student if required..."></textarea>
+        </div>
+
+        <button class="btn-ok" onclick="saveEditPageStudent()">Save Changes</button>
+
+        <button class="btn-deactivate" id="editPageToggleStatusBtn" onclick="toggleStatusFromEditPage()">Deactivate</button>
+        <button class="btn-delete-db" id="editPageDeleteBtn" onclick="deleteStudentFromEditPage()">Delete</button>
+        <button class="btn-undo" id="editPageUndoBtn" onclick="undoLastDatabaseWrite()" disabled>↩️ Undo (No recent changes)</button>
+      </div>
+      <button class="btn-secondary" style="width:100%;" id="viewCommentsBtn" onclick="openStudentCommentsModal()">💬 View Students with Comments</button>
+    </div>
+
+    <!-- 2. Export to Excel (Includes Fee Payment Date) -->
+    <div class="card">
+      <div class="card-title">2. Export to Excel (.CSV)</div>
+      <p style="font-size:12px; color:var(--muted); line-height:1.4;">
+        Exports student balances, total paid amounts, payment modes, comments, and fee payment dates (dd-mmm-yyyy) into an Excel-compatible CSV file.
+      </p>
+      <button class="btn-excel" onclick="exportToExcelCSV()">📊 Export to Excel (With Fee Dates)</button>
+    </div>
+
+    <!-- 3. Local Backup & Restore -->
+    <div class="card">
+      <div class="card-title">3. Backup & Restore</div>
+      <p style="font-size:12px; color:var(--muted); line-height:1.4;">
+        Stored locally in IndexedDB on this phone. Download a backup file to share with another phone, or restore a backup file onto this phone.
+      </p>
+      <div class="btn-row">
+        <button class="btn-secondary" style="flex:1" onclick="downloadBackup()">⬇️ Backup</button>
+        <button class="btn-secondary" style="flex:1" onclick="document.getElementById('backupFileInput').click()">⬆️ Restore</button>
+        <input type="file" id="backupFileInput" accept=".json,application/json" class="hidden" onchange="restoreBackup(event)" />
+      </div>
+    </div>
+  </div>
+
+  <!-- 3-TAB BOTTOM NAVIGATION -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" id="navAtt" onclick="switchPage('attendance')">
+      <span class="nav-icon">☑️</span>
+      <span>Attendance</span>
+    </button>
+    <button class="nav-btn" id="navFee" onclick="switchPage('fee')">
+      <span class="nav-icon">₹</span>
+      <span>Fee Record</span>
+    </button>
+    <button class="nav-btn" id="navEdit" onclick="switchPage('edit')">
+      <span class="nav-icon">🛠️</span>
+      <span>Edit</span>
+    </button>
+  </div>
+
+  <!-- ADD NEW STUDENT MODAL -->
+  <div class="modal-backdrop" id="addModal">
+    <div class="modal">
+      <h3>Add New Student</h3>
+      <input type="text" id="newStudentName" placeholder="Enter full name..." oninput="document.getElementById('dupError').style.display='none'" />
+      <div class="error-msg" id="dupError">⚠️ Name already exists! Duplicate names are not allowed.</div>
+      <div class="btn-row">
+        <button class="btn-secondary" style="flex:1" onclick="closeModal('addModal')">Cancel</button>
+        <button class="btn-ok" style="flex:1" onclick="saveNewStudent()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAID FEE FULL LIST MODAL -->
+  <div class="modal-backdrop" id="paidListModal">
+    <div class="modal">
+      <div class="cal-header">
+        <div>
+          <h3>Paid Fee List</h3>
+          <div style="font-size:11px; font-weight:500; color:var(--muted);" id="paidListDateRangeLabel">Selected date range</div>
+        </div>
+        <button class="btn-secondary" onclick="closeModal('paidListModal')">✕</button>
+      </div>
+      <div class="history-list" id="paidListContainer"></div>
+    </div>
+  </div>
+
+  <!-- FEE HISTORY (LAST 2 YEARS) MODAL -->
+  <div class="modal-backdrop" id="feeHistoryModal">
+    <div class="modal">
+      <div class="cal-header">
+        <div>
+          <h3 id="feeHistStudentName">Fee History</h3>
+          <div style="font-size:11px; font-weight:500; color:var(--muted);">Showing last 2 years of payments</div>
+        </div>
+        <button class="btn-secondary" onclick="closeModal('feeHistoryModal')">✕</button>
+      </div>
+      <div class="history-list" id="feeHistoryList"></div>
+    </div>
+  </div>
+
+  <!-- STUDENT ATTENDANCE CALENDAR MODAL -->
+  <div class="modal-backdrop" id="calendarModal">
+    <div class="modal">
+      <div class="cal-header">
+        <div>
+          <h3 id="calStudentName">Student Calendar</h3>
+          <div style="font-size:11px; font-weight:500; color:var(--muted);" id="calSummaryText"></div>
+        </div>
+        <button class="btn-secondary" onclick="closeModal('calendarModal')">✕</button>
+      </div>
+      <div class="date-bar" style="padding:6px 8px;">
+        <button class="date-nav-btn" onclick="shiftCalMonth(-1)">◀</button>
+        <strong id="calMonthLabel" style="font-size:13px;">Dec-2026</strong>
+        <button class="date-nav-btn" onclick="shiftCalMonth(1)">▶</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div style="font-size:11px; color:var(--muted); display:flex; align-items:center; gap:6px;">
+        <span style="display:inline-block; width:12px; height:12px; border-radius:3px; background:var(--green-bg); border:1px solid #86efac;"></span>
+        <span>Highlighted green = Attended class on that date</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STUDENT COMMENTS LIST MODAL -->
+  <div class="modal-backdrop" id="studentCommentsModal">
+    <div class="modal">
+      <div class="cal-header">
+        <div>
+          <h3>Students with Comments</h3>
+          <div style="font-size:11px; font-weight:500; color:var(--muted);" id="studentCommentsCount">0 students</div>
+        </div>
+        <button class="btn-secondary" onclick="closeModal('studentCommentsModal')">✕</button>
+      </div>
+      <div class="history-list" id="studentCommentsList"></div>
+    </div>
+  </div>
+
+  <!-- CUSTOM CONFIRMATION DIALOG MODAL (Replaces native confirm()) -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal">
+      <h3 id="confirmModalTitle">Confirm Action</h3>
+      <p id="confirmModalMessage" style="font-size:13px; color:var(--text); line-height:1.45;"></p>
+      <div class="btn-row" style="margin-top:4px;">
+        <button class="btn-secondary" style="flex:1" id="confirmModalCancelBtn">Cancel</button>
+        <button class="btn-ok" style="flex:1" id="confirmModalOkBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Saved!</div>
+</div>
+
+<div class="install-banner" id="installBanner" hidden>
+  <div class="install-banner-text"><strong>Install Maharathi app</strong>Add it to your Android home screen for quick access.</div>
+  <button class="install-action" id="installAppBtn" type="button">Install</button>
+  <button class="install-dismiss" id="dismissInstallBtn" type="button" aria-label="Dismiss">×</button>
+</div>
+
+<script>
+  const DB_NAME = 'AttendanceFeeDB';
+  const DB_VERSION = 1;
+  const LEGACY_LOCALSTORAGE_KEY = 'STUDENT_ATTENDANCE_FEE_SYSTEM_V2';
+  const MAX_UNDO_STEPS = 20;
+
+  const MONTH_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+  const formatISO = (d) => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  };
+
+  const formatDisplayDate = (input) => {
+    if (!input) return '—';
+    let y, mIdx, day;
+    if (input instanceof Date) {
+      y = input.getFullYear();
+      mIdx = input.getMonth();
+      day = input.getDate();
+    } else {
+      const parts = String(input).split('-');
+      if (parts.length !== 3) return String(input);
+      y = parseInt(parts[0], 10);
+      mIdx = parseInt(parts[1], 10) - 1;
+      day = parseInt(parts[2], 10);
+    }
+    const mon = MONTH_SHORT[mIdx] || 'Jan';
+    return `${String(day).padStart(2, '0')}-${mon}-${y}`;
+  };
+
+  const todayObj = new Date();
+  const todayStr = formatISO(todayObj);
+  const firstOfCurrentMonthStr = formatISO(new Date(todayObj.getFullYear(), todayObj.getMonth(), 1));
+
+  const twoYearsAgoObj = new Date(todayObj);
+  twoYearsAgoObj.setFullYear(todayObj.getFullYear() - 2);
+  const twoYearsAgoStr = formatISO(twoYearsAgoObj);
+
+  const minDateStr = twoYearsAgoStr;
+
+  const pastDate = (daysAgo) => {
+    const d = new Date(todayObj);
+    d.setDate(d.getDate() - daysAgo);
+    return formatISO(d);
+  };
+
+  function normalizePaymentMode(mode) {
+    return String(mode || '').trim().toLowerCase() === 'cash' ? 'Cash' : 'UPI';
+  }
+
+  function normalizeStudent(student) {
+    return {
+      ...student,
+      comment: typeof student.comment === 'string' ? student.comment : ''
+    };
+  }
+
+  function normalizeState(state) {
+    if (!state) return state;
+    if (Array.isArray(state.students)) {
+      state.students = state.students.map(normalizeStudent);
+    }
+    if (Array.isArray(state.payments)) {
+      state.payments = state.payments.map(p => ({
+        ...p,
+        mode: normalizePaymentMode(p.mode)
+      }));
+    }
+    return state;
+  }
+
+  function getDefaultData() {
+    return {
+      students: [
+        { id: 1, name: "Aarav Sharma", active: true, classesBought: 12, comment: "" },
+        { id: 2, name: "Arun", active: true, classesBought: 0, comment: "" },
+        { id: 3, name: "Bhavna Verma", active: true, classesBought: 10, comment: "" },
+        { id: 4, name: "Deepak Yadav", active: true, classesBought: 8, comment: "" },
+        { id: 5, name: "Kavita Singh", active: true, classesBought: 12, comment: "" }
+      ],
+      attendance: {
+        [pastDate(5)]: [1, 2, 3, 5],
+        [pastDate(4)]: [1, 2, 3, 4, 5],
+        [pastDate(3)]: [2, 3, 4],
+        [pastDate(2)]: [1, 2, 4, 5],
+        [pastDate(1)]: [1, 2, 3, 5],
+        [todayStr]: [1, 3]
+      },
+      payments: [
+        { id: 101, studentId: 1, amount: 2800, classes: 12, date: pastDate(10), mode: "UPI" },
+        { id: 102, studentId: 3, amount: 2400, classes: 10, date: pastDate(8), mode: "UPI" },
+        { id: 103, studentId: 4, amount: 2000, classes: 8, date: pastDate(6), mode: "UPI" },
+        { id: 104, studentId: 5, amount: 2800, classes: 12, date: pastDate(4), mode: "UPI" }
+      ]
+    };
+  }
+
+  let db = getDefaultData();
+  let idbInstance = null;
+  let undoStack = [];
+  let selectedDate = todayStr;
+  let pencilUnlocked = false;
+  let selectedStudentId = null;
+  let editSelectedStudentId = null;
+  let currentReportTab = 'pending';
+  let calStudentId = null;
+  let calYear = todayObj.getFullYear();
+  let calMonth = todayObj.getMonth();
+
+  function showConfirmDialog(title, message, confirmLabel = 'Confirm', isDanger = false) {
+    return new Promise((resolve) => {
+      const backdrop = document.getElementById('confirmModal');
+      const titleEl = document.getElementById('confirmModalTitle');
+      const msgEl = document.getElementById('confirmModalMessage');
+      const okBtn = document.getElementById('confirmModalOkBtn');
+      const cancelBtn = document.getElementById('confirmModalCancelBtn');
+
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+      okBtn.textContent = confirmLabel;
+      okBtn.style.background = isDanger ? '#991b1b' : 'var(--primary)';
+
+      const cleanup = (result) => {
+        backdrop.classList.remove('open');
+        okBtn.onclick = null;
+        cancelBtn.onclick = null;
+        resolve(result);
+      };
+
+      okBtn.onclick = () => cleanup(true);
+      cancelBtn.onclick = () => cleanup(false);
+      backdrop.classList.add('open');
+    });
+  }
+
+  function cloneState(state) {
+    return JSON.parse(JSON.stringify({
+      students: (state.students || []).map(normalizeStudent),
+      attendance: state.attendance || {},
+      payments: (state.payments || []).map(p => ({ ...p, mode: normalizePaymentMode(p.mode) }))
+    }));
+  }
+
+  function recordUndoSnapshot(label) {
+    undoStack.push({
+      label: label || 'Last change',
+      state: cloneState(db)
+    });
+    if (undoStack.length > MAX_UNDO_STEPS) {
+      undoStack.shift();
+    }
+    updateUndoButton();
+  }
+
+  function updateUndoButton() {
+    const btn = document.getElementById('editPageUndoBtn');
+    if (!btn) return;
+    if (undoStack.length === 0) {
+      btn.disabled = true;
+      btn.textContent = '↩️ Undo (No recent changes)';
+    } else {
+      const last = undoStack[undoStack.length - 1];
+      btn.disabled = false;
+      btn.textContent = `↩️ Undo: ${last.label} (${undoStack.length})`;
+    }
+  }
+
+  async function undoLastDatabaseWrite() {
+    if (undoStack.length === 0) {
+      showToast('Nothing to undo');
+      return;
+    }
+    const last = undoStack[undoStack.length - 1];
+    const confirmed = await showConfirmDialog(
+      'Undo Change',
+      `Undo "${last.label}" and restore the previous database state?`,
+      'Undo'
+    );
+    if (!confirmed) return;
+
+    undoStack.pop();
+    db = cloneState(last.state);
+
+    if (!db.students.some(s => s.id === selectedStudentId)) {
+      selectedStudentId = null;
+    }
+    if (!db.students.some(s => s.id === editSelectedStudentId)) {
+      editSelectedStudentId = db.students[0]?.id || null;
+    }
+
+    await saveData();
+    updateUndoButton();
+    renderAttendance();
+    renderFeeSearch();
+    renderSelectedStudent();
+    renderCollection();
+    renderReportList();
+    renderEditSearch();
+    renderEditFormCard();
+    showToast(`Undid: ${last.label}`);
+  }
+
+  function openIDB() {
+    return new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) {
+        reject(new Error('IndexedDB not supported'));
+        return;
+      }
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = (event) => {
+        const database = event.target.result;
+        if (!database.objectStoreNames.contains('students')) {
+          database.createObjectStore('students', { keyPath: 'id' });
+        }
+        if (!database.objectStoreNames.contains('attendance')) {
+          database.createObjectStore('attendance', { keyPath: 'date' });
+        }
+        if (!database.objectStoreNames.contains('payments')) {
+          database.createObjectStore('payments', { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = (event) => {
+        idbInstance = event.target.result;
+        resolve(idbInstance);
+      };
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  function readAllFromIDB(database) {
+    return new Promise((resolve, reject) => {
+      const tx = database.transaction(['students', 'attendance', 'payments'], 'readonly');
+      const students = [];
+      const attendance = {};
+      const payments = [];
+
+      tx.objectStore('students').openCursor().onsuccess = (e) => {
+        const cursor = e.target.result;
+        if (cursor) {
+          students.push(normalizeStudent(cursor.value));
+          cursor.continue();
+        }
+      };
+
+      tx.objectStore('attendance').openCursor().onsuccess = (e) => {
+        const cursor = e.target.result;
+        if (cursor) {
+          attendance[cursor.value.date] = Array.isArray(cursor.value.studentIds) ? cursor.value.studentIds : [];
+          cursor.continue();
+        }
+      };
+
+      tx.objectStore('payments').openCursor().onsuccess = (e) => {
+        const cursor = e.target.result;
+        if (cursor) {
+          payments.push({
+            ...cursor.value,
+            mode: normalizePaymentMode(cursor.value.mode)
+          });
+          cursor.continue();
+        }
+      };
+
+      tx.oncomplete = () => resolve({ students, attendance, payments });
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  function writeFullStateToIDB(state) {
+    if (!idbInstance) return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const tx = idbInstance.transaction(['students', 'attendance', 'payments'], 'readwrite');
+      const stuStore = tx.objectStore('students');
+      const attStore = tx.objectStore('attendance');
+      const payStore = tx.objectStore('payments');
+
+      stuStore.clear();
+      attStore.clear();
+      payStore.clear();
+
+      (state.students || []).forEach(s => stuStore.put(normalizeStudent(s)));
+
+      const attObj = state.attendance || {};
+      Object.keys(attObj).forEach(dateStr => {
+        attStore.put({ date: dateStr, studentIds: attObj[dateStr] || [] });
+      });
+
+      (state.payments || []).forEach(p => {
+        payStore.put({ ...p, mode: normalizePaymentMode(p.mode) });
+      });
+
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  async function initStorage() {
+    try {
+      const database = await openIDB();
+      const existing = await readAllFromIDB(database);
+
+      if (existing.students.length > 0 || Object.keys(existing.attendance).length > 0 || existing.payments.length > 0) {
+        const needsMigration =
+          existing.payments.some(p => !p.mode) ||
+          existing.students.some(s => typeof s.comment !== 'string');
+        db = normalizeState(existing);
+        if (needsMigration) {
+          await writeFullStateToIDB(db);
+        }
+      } else {
+        let migrated = null;
+        try {
+          const legacyRaw = localStorage.getItem(LEGACY_LOCALSTORAGE_KEY);
+          if (legacyRaw) {
+            const parsed = JSON.parse(legacyRaw);
+            if (Array.isArray(parsed.students) && typeof parsed.attendance === 'object' && Array.isArray(parsed.payments)) {
+              migrated = normalizeState(parsed);
+            }
+          }
+        } catch (err) { /* ignore */ }
+
+        db = migrated || getDefaultData();
+        await writeFullStateToIDB(db);
+      }
+    } catch (err) {
+      showToast('Storage fallback active');
+      db = getDefaultData();
+    }
+
+    // Keep Fee Record selection null initially so student names are hidden until searched/selected
+    selectedStudentId = null;
+    editSelectedStudentId = db.students[0]?.id || null;
+    updateUndoButton();
+    renderAttendance();
+  }
+
+  function saveData() {
+    return writeFullStateToIDB(db).catch(() => showToast('Error saving to IndexedDB'));
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  // Date inputs initialization
+  const attDateInput = document.getElementById('attendanceDate');
+  attDateInput.value = selectedDate;
+  attDateInput.min = minDateStr;
+  attDateInput.max = todayStr;
+
+  const feeDateInput = document.getElementById('feeDateInput');
+  feeDateInput.value = todayStr;
+  feeDateInput.min = twoYearsAgoStr;
+  feeDateInput.max = todayStr;
+
+  function updateFeeDateHint() {
+    const val = feeDateInput.value || todayStr;
+    document.getElementById('feeDateHint').textContent = `Selected date: ${formatDisplayDate(val)}`;
+  }
+
+  const colFromInput = document.getElementById('colFromDate');
+  const colToInput = document.getElementById('colToDate');
+  colFromInput.value = firstOfCurrentMonthStr;
+  colToInput.value = todayStr;
+
+  function updateCollectionHints() {
+    document.getElementById('colFromHint').textContent = colFromInput.value ? formatDisplayDate(colFromInput.value) : '—';
+    document.getElementById('colToHint').textContent = colToInput.value ? formatDisplayDate(colToInput.value) : '—';
+  }
+
+  updateFeeDateHint();
+  updateCollectionHints();
+
+  // Pencil Lock / Unlock
+  function togglePencilMode() {
+    pencilUnlocked = !pencilUnlocked;
+    const btn = document.getElementById('pencilBtn');
+    const banner = document.getElementById('lockBanner');
+    const bannerText = document.getElementById('lockBannerText');
+
+    btn.classList.toggle('unlocked', pencilUnlocked);
+    banner.classList.toggle('locked', !pencilUnlocked);
+    banner.classList.toggle('unlocked', pencilUnlocked);
+
+    bannerText.textContent = pencilUnlocked
+      ? '✏️ Edit Mode ON — Tap checkboxes to mark/unmark'
+      : '🔒 View Mode — Tap ✏️ to mark/edit attendance';
+    showToast(pencilUnlocked ? 'Attendance editing unlocked' : 'Attendance locked');
+    renderAttendance();
+  }
+
+  // 3-Tab Navigation
+  function switchPage(page) {
+    const isAtt = page === 'attendance';
+    const isFee = page === 'fee';
+    const isEdit = page === 'edit';
+
+    document.getElementById('attendancePage').classList.toggle('hidden', !isAtt);
+    document.getElementById('attendanceFooter').classList.toggle('hidden', !isAtt);
+    document.getElementById('lockBanner').classList.toggle('hidden', !isAtt);
+    document.getElementById('attendanceHeaderActions').classList.toggle('hidden', !isAtt);
+
+    document.getElementById('feePage').classList.toggle('hidden', !isFee);
+    document.getElementById('editPage').classList.toggle('hidden', !isEdit);
+
+    document.getElementById('navAtt').classList.toggle('active', isAtt);
+    document.getElementById('navFee').classList.toggle('active', isFee);
+    document.getElementById('navEdit').classList.toggle('active', isEdit);
+
+    document.getElementById('headerTitle').textContent =
+      isAtt ? 'Attendance' : (isFee ? 'Fee Record' : 'Edit');
+
+    if (isAtt) {
+      renderAttendance();
+    } else if (isFee) {
+      // Clear search and hide student names/selected card until user searches or explicitly clicks a student
+      document.getElementById('feeSearch').value = '';
+      selectedStudentId = null;
+      renderFeeSearch();
+      renderSelectedStudent();
+      renderCollection();
+      renderReportList();
+    } else if (isEdit) {
+      renderEditSearch();
+      renderEditFormCard();
+      updateUndoButton();
+    }
+  }
+
+  function buildAttendanceCountMap() {
+    const counts = Object.create(null);
+    for (const dateKey in db.attendance) {
+      const ids = db.attendance[dateKey] || [];
+      for (let i = 0; i < ids.length; i++) {
+        const sid = ids[i];
+        counts[sid] = (counts[sid] || 0) + 1;
+      }
+    }
+    return counts;
+  }
+
+  function getTotalClassesAttended(studentId) {
+    let count = 0;
+    for (const dateKey in db.attendance) {
+      if ((db.attendance[dateKey] || []).includes(studentId)) count++;
+    }
+    return count;
+  }
+
+  function getClassBalance(student, attendedOverride = null) {
+    const attended = attendedOverride !== null ? attendedOverride : getTotalClassesAttended(student.id);
+    return (Number(student.classesBought) || 0) - attended;
+  }
+
+  function getStudentPaymentsSorted(studentId) {
+    return db.payments
+      .filter(p => p.studentId === studentId)
+      .sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.id || 0) - (b.id || 0));
+  }
+
+  function getLastFeePayment(studentId) {
+    const list = getStudentPaymentsSorted(studentId);
+    return list.length ? list[list.length - 1] : null;
+  }
+
+  function getRecentFeeDisplayStats(student, actualBalance) {
+    const lastPay = getLastFeePayment(student.id);
+    const hasPayments = Boolean(lastPay);
+    if (!hasPayments) {
+      const dueClasses = actualBalance < 0 ? Math.abs(actualBalance) : 0;
+      return { recentPaid: 0, derivedAttended: dueClasses };
+    }
+    const recentPaid = Number(lastPay.classes) || 0;
+    const derivedAttended = Math.max(0, recentPaid - actualBalance);
+    return { recentPaid, derivedAttended };
+  }
+
+  function shiftDate(delta) {
+    const d = new Date(selectedDate + 'T00:00:00');
+    d.setDate(d.getDate() + delta);
+    const nextStr = formatISO(d);
+    if (nextStr < minDateStr || nextStr > todayStr) return;
+    selectedDate = nextStr;
+    attDateInput.value = selectedDate;
+    renderAttendance();
+  }
+
+  function onDateInputChange() {
+    if (!attDateInput.value) return;
+    if (attDateInput.value < minDateStr) attDateInput.value = minDateStr;
+    if (attDateInput.value > todayStr) attDateInput.value = todayStr;
+    selectedDate = attDateInput.value;
+    renderAttendance();
+  }
+
+  function renderAttendance() {
+    document.getElementById('prevDayBtn').disabled = (selectedDate <= minDateStr);
+    document.getElementById('nextDayBtn').disabled = (selectedDate >= todayStr);
+    document.getElementById('attFormattedDate').textContent = formatDisplayDate(selectedDate);
+    document.getElementById('dateHint').textContent = selectedDate === todayStr
+      ? 'Today • 2-year history • Tap name for calendar'
+      : `2-Year History • Tap name for calendar`;
+
+    const query = document.getElementById('attSearch').value.trim().toLowerCase();
+    const presentIds = db.attendance[selectedDate] || [];
+    const presentSet = new Set(presentIds);
+    const attendanceCounts = buildAttendanceCountMap();
+
+    const activeSorted = db.students
+      .filter(s => s.active)
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+    const filtered = activeSorted.filter(s => s.name.toLowerCase().includes(query));
+    const listEl = document.getElementById('attendanceList');
+    listEl.innerHTML = '';
+
+    if (!filtered.length) {
+      listEl.innerHTML = `<div class="card" style="text-align:center; color:var(--muted); font-size:13px;">No active students found. Tap "+ Add" to add one.</div>`;
+    }
+
+    filtered.forEach(student => {
+      const isChecked = presentSet.has(student.id);
+      const attended = attendanceCounts[student.id] || 0;
+      const bal = getClassBalance(student, attended);
+      const { derivedAttended } = getRecentFeeDisplayStats(student, bal);
+      const statusText = bal < 0
+        ? `<span class="badge-red">${Math.abs(bal)} unpaid classes</span>`
+        : `<span class="badge-green">${bal} classes left</span>`;
+
+      const row = document.createElement('div');
+      row.className = 'student-row';
+
+      const info = document.createElement('div');
+      info.className = 'student-info';
+      info.onclick = () => openStudentCalendar(student.id);
+      info.innerHTML = `
+        <span class="student-name">${escapeHtml(student.name)}</span>
+        <span class="student-meta">${statusText} • Attended: ${derivedAttended}</span>
+      `;
+
+      const box = document.createElement('button');
+      box.type = 'button';
+      box.className = `checkbox-btn ${isChecked ? 'checked' : ''} ${!pencilUnlocked ? 'disabled-box' : ''}`;
+      box.innerHTML = '✔';
+      box.onclick = (e) => {
+        e.stopPropagation();
+        if (!pencilUnlocked) {
+          showToast('Press ✏️ pencil button first to mark attendance');
+          return;
+        }
+        toggleAttendance(student.id);
+      };
+
+      row.appendChild(info);
+      row.appendChild(box);
+      listEl.appendChild(row);
+    });
+
+    const activeIds = new Set(activeSorted.map(s => s.id));
+    const presentCount = presentIds.filter(id => activeIds.has(id)).length;
+    document.getElementById('presentCountBadge').textContent = `${presentCount} / ${activeSorted.length}`;
+  }
+
+  function toggleAttendance(studentId) {
+    const stu = db.students.find(s => s.id === studentId);
+    recordUndoSnapshot(`Attendance ${stu ? stu.name : ''} (${formatDisplayDate(selectedDate)})`);
+
+    if (!db.attendance[selectedDate]) db.attendance[selectedDate] = [];
+    const idx = db.attendance[selectedDate].indexOf(studentId);
+    if (idx > -1) {
+      db.attendance[selectedDate].splice(idx, 1);
+    } else {
+      db.attendance[selectedDate].push(studentId);
+    }
+    saveData();
+    renderAttendance();
+  }
+
+  function openStudentCalendar(studentId) {
+    const student = db.students.find(s => s.id === studentId);
+    if (!student) return;
+    calStudentId = studentId;
+    calYear = todayObj.getFullYear();
+    calMonth = todayObj.getMonth();
+    renderStudentCalendar();
+    document.getElementById('calendarModal').classList.add('open');
+  }
+
+  function shiftCalMonth(delta) {
+    const minYear = twoYearsAgoObj.getFullYear();
+    const minMonth = twoYearsAgoObj.getMonth();
+    const maxYear = todayObj.getFullYear();
+    const maxMonth = todayObj.getMonth();
+
+    let nextMonth = calMonth + delta;
+    let nextYear = calYear;
+    if (nextMonth < 0) { nextMonth = 11; nextYear--; }
+    if (nextMonth > 11) { nextMonth = 0; nextYear++; }
+
+    if (nextYear < minYear || (nextYear === minYear && nextMonth < minMonth)) return;
+    if (nextYear > maxYear || (nextYear === maxYear && nextMonth > maxMonth)) return;
+
+    calYear = nextYear;
+    calMonth = nextMonth;
+    renderStudentCalendar();
+  }
+
+  function renderStudentCalendar() {
+    const student = db.students.find(s => s.id === calStudentId);
+    if (!student) return;
+
+    const bal = getClassBalance(student);
+    document.getElementById('calStudentName').textContent = student.name;
+    document.getElementById('calSummaryText').textContent =
+      `Total classes attended: ${getTotalClassesAttended(student.id)} • Balance: ${bal < 0 ? Math.abs(bal) + ' due' : bal + ' left'}`;
+
+    document.getElementById('calMonthLabel').textContent = `${MONTH_SHORT[calMonth]}-${calYear}`;
+
+    const grid = document.getElementById('calGrid');
+    grid.innerHTML = '';
+
+    ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(d => {
+      const el = document.createElement('div');
+      el.className = 'cal-dow';
+      el.textContent = d;
+      grid.appendChild(el);
+    });
+
+    const firstDayIdx = new Date(calYear, calMonth, 1).getDay();
+    const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+    for (let i = 0; i < firstDayIdx; i++) {
+      const blank = document.createElement('div');
+      blank.className = 'cal-day empty';
+      grid.appendChild(blank);
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const wasPresent = (db.attendance[dateStr] || []).includes(student.id);
+
+      const cell = document.createElement('div');
+      cell.className = `cal-day ${wasPresent ? 'present' : ''}`;
+      cell.textContent = day;
+      grid.appendChild(cell);
+    }
+  }
+
+  function openAddModal() {
+    document.getElementById('newStudentName').value = '';
+    document.getElementById('dupError').style.display = 'none';
+    document.getElementById('addModal').classList.add('open');
+    setTimeout(() => document.getElementById('newStudentName').focus(), 50);
+  }
+
+  function saveNewStudent() {
+    const rawName = document.getElementById('newStudentName').value.trim();
+    if (!rawName) return;
+
+    const dup = db.students.some(s => s.name.toLowerCase() === rawName.toLowerCase());
+    if (dup) {
+      document.getElementById('dupError').style.display = 'block';
+      return;
+    }
+
+    recordUndoSnapshot(`Add "${rawName}"`);
+
+    const nextId = db.students.length ? Math.max(...db.students.map(s => s.id)) + 1 : 1;
+    const newStudent = { id: nextId, name: rawName, active: true, classesBought: 0, comment: "" };
+    db.students.push(newStudent);
+    if (!editSelectedStudentId) editSelectedStudentId = newStudent.id;
+    saveData();
+    closeModal('addModal');
+    renderAttendance();
+    showToast(`${rawName} added to IndexedDB`);
+  }
+
+  // Fee Page Functions
+  function onFeeSearchInput() {
+    const q = document.getElementById('feeSearch').value.trim();
+    if (!q) {
+      selectedStudentId = null;
+      renderSelectedStudent();
+    }
+    renderFeeSearch();
+  }
+
+  function renderFeeSearch() {
+    const q = document.getElementById('feeSearch').value.trim().toLowerCase();
+    const container = document.getElementById('feeSearchResults');
+    container.innerHTML = '';
+
+    // Requirement 2: Do NOT display student names in #feeSearchResults when search input is empty
+    if (!q) {
+      container.classList.add('hidden');
+      return;
+    }
+
+    container.classList.remove('hidden');
+
+    const counts = buildAttendanceCountMap();
+    const sorted = [...db.students].sort((a, b) => a.name.localeCompare(b.name));
+    const matches = sorted.filter(s => s.name.toLowerCase().includes(q));
+
+    if (!matches.length) {
+      container.innerHTML = `<div style="padding:9px 12px; font-size:12px; color:var(--muted);">No matching students found.</div>`;
+      return;
+    }
+
+    matches.forEach(s => {
+      const bal = getClassBalance(s, counts[s.id] || 0);
+      const cls = bal < 0 ? 'badge-red' : 'badge-green';
+      const item = document.createElement('div');
+      item.className = 'dropdown-item';
+      item.onclick = () => {
+        selectedStudentId = s.id;
+        renderSelectedStudent();
+      };
+      item.innerHTML = `
+        <span>${escapeHtml(s.name)} ${s.active ? '' : '<small style="color:#94a3b8">(Deactivated)</small>'}</span>
+        <span class="${cls}">${Math.abs(bal)} ${bal < 0 ? 'due' : 'left'}</span>
+      `;
+      container.appendChild(item);
+    });
+  }
+
+  function renderSelectedStudent() {
+    const card = document.getElementById('selectedStudentCard');
+    const student = db.students.find(s => s.id === selectedStudentId);
+    if (!student) {
+      card.classList.add('hidden');
+      return;
+    }
+    card.classList.remove('hidden');
+
+    const totalAttended = getTotalClassesAttended(student.id);
+    const bal = getClassBalance(student, totalAttended);
+    const { recentPaid, derivedAttended } = getRecentFeeDisplayStats(student, bal);
+
+    document.getElementById('selStudentName').textContent = student.name;
+    document.getElementById('selStudentStats').textContent =
+      `Paid classes: ${recentPaid} • Attended: ${derivedAttended}`;
+
+    const badge = document.getElementById('selStudentBadge');
+    badge.textContent = Math.abs(bal);
+    badge.className = 'pill ' + (bal < 0 ? 'pill-red' : (bal > 0 ? 'pill-green' : 'pill-neutral'));
+
+    const lastFee = getLastFeePayment(student.id);
+    const lastFeeEl = document.getElementById('lastFeeLabel');
+    if (lastFee) {
+      const modeLabel = normalizePaymentMode(lastFee.mode);
+      lastFeeEl.innerHTML = `
+        <span>Last Fee: ₹${Number(lastFee.amount).toLocaleString('en-IN')} (${escapeHtml(modeLabel)})</span>
+        <span>Date: ${escapeHtml(formatDisplayDate(lastFee.date))}</span>
+      `;
+    } else {
+      lastFeeEl.innerHTML = `
+        <span>Last Fee: None recorded</span>
+        <span>Date: —</span>
+      `;
+    }
+  }
+
+  function openFeeHistoryModal() {
+    const student = db.students.find(s => s.id === selectedStudentId);
+    if (!student) return;
+
+    document.getElementById('feeHistStudentName').textContent = `${student.name} — Fee History`;
+    const listEl = document.getElementById('feeHistoryList');
+    listEl.innerHTML = '';
+
+    const entries = db.payments
+      .filter(p => p.studentId === student.id && (p.date || '') >= twoYearsAgoStr)
+      .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.id || 0) - (a.id || 0));
+
+    if (!entries.length) {
+      listEl.innerHTML = `<div style="font-size:12px; color:var(--muted); text-align:center; padding:12px;">No fee records in the last 2 years.</div>`;
+    } else {
+      entries.forEach(p => {
+        const modeText = normalizePaymentMode(p.mode);
+        const row = document.createElement('div');
+        row.className = 'history-row';
+        row.innerHTML = `
+          <div>
+            <strong>₹${Number(p.amount).toLocaleString('en-IN')}</strong>
+            <span style="color:var(--muted); font-size:11px;"> (${p.classes} classes • ${escapeHtml(modeText)})</span>
+          </div>
+          <span style="font-weight:600; color:var(--text);">${escapeHtml(formatDisplayDate(p.date))}</span>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    document.getElementById('feeHistoryModal').classList.add('open');
+  }
+
+  function submitFeePayment() {
+    const student = db.students.find(s => s.id === selectedStudentId);
+    if (!student) return;
+
+    const amt = parseFloat(document.getElementById('feeAmountInput').value);
+    const mode = normalizePaymentMode(document.getElementById('feePaymentModeSelect').value);
+    const cls = parseInt(document.getElementById('feeClassesInput').value, 10);
+    const chosenDate = feeDateInput.value || todayStr;
+
+    if (isNaN(amt) || amt <= 0 || isNaN(cls) || cls <= 0) {
+      showToast('Enter valid Fee Amount & Classes');
+      return;
+    }
+
+    if (chosenDate > todayStr) {
+      showToast('Payment date cannot be in the future');
+      return;
+    }
+
+    recordUndoSnapshot(`Fee ₹${amt} (${mode}) for ${student.name}`);
+
+    student.classesBought = (Number(student.classesBought) || 0) + cls;
+    const nextPayId = db.payments.length ? Math.max(...db.payments.map(p => p.id || 0)) + 1 : 1;
+    db.payments.push({
+      id: nextPayId,
+      studentId: student.id,
+      amount: amt,
+      mode: mode,
+      classes: cls,
+      date: chosenDate
+    });
+
+    saveData();
+    document.getElementById('feeAmountInput').value = '';
+    document.getElementById('feePaymentModeSelect').value = 'UPI';
+    document.getElementById('feeClassesInput').value = '';
+    feeDateInput.value = todayStr;
+    updateFeeDateHint();
+
+    renderSelectedStudent();
+    renderFeeSearch();
+    renderCollection();
+    renderReportList();
+    showToast(`₹${amt} (${mode}) saved (${formatDisplayDate(chosenDate)})`);
+  }
+
+  function getPaymentsInDateRange(from, to) {
+    return db.payments.filter(p => (!from || p.date >= from) && (!to || p.date <= to));
+  }
+
+  function renderCollection() {
+    const from = colFromInput.value;
+    const to = colToInput.value;
+    const filteredPayments = getPaymentsInDateRange(from, to);
+
+    let total = 0;
+    let cashTotal = 0;
+    let upiTotal = 0;
+
+    filteredPayments.forEach(p => {
+      const amt = Number(p.amount) || 0;
+      total += amt;
+      if (normalizePaymentMode(p.mode) === 'Cash') {
+        cashTotal += amt;
+      } else {
+        upiTotal += amt;
+      }
+    });
+
+    document.getElementById('totalCollectionAmount').textContent = `₹${total.toLocaleString('en-IN')}`;
+    document.getElementById('cashCollectionAmount').textContent = `₹${cashTotal.toLocaleString('en-IN')}`;
+    document.getElementById('upiCollectionAmount').textContent = `₹${upiTotal.toLocaleString('en-IN')}`;
+  }
+
+  function openPaidListModal() {
+    const from = colFromInput.value;
+    const to = colToInput.value;
+    const fromLabel = from ? formatDisplayDate(from) : 'Beginning';
+    const toLabel = to ? formatDisplayDate(to) : 'Latest';
+    document.getElementById('paidListDateRangeLabel').textContent = `From ${fromLabel} to ${toLabel}`;
+
+    const studentMap = new Map(db.students.map(s => [s.id, s.name]));
+    const matching = getPaymentsInDateRange(from, to)
+      .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.id || 0) - (a.id || 0));
+
+    const container = document.getElementById('paidListContainer');
+    container.innerHTML = '';
+
+    if (!matching.length) {
+      container.innerHTML = `<div style="font-size:12px; color:var(--muted); text-align:center; padding:12px;">No fee payments recorded in this date range.</div>`;
+    } else {
+      matching.forEach(p => {
+        const studentName = studentMap.get(p.studentId) || `Student #${p.studentId}`;
+        const modeText = normalizePaymentMode(p.mode);
+        const amtText = `₹${Number(p.amount || 0).toLocaleString('en-IN')}`;
+        const dateText = formatDisplayDate(p.date);
+
+        const row = document.createElement('div');
+        row.className = 'paid-list-item';
+        row.innerHTML = `
+          <div>
+            <strong>${escapeHtml(studentName)}</strong>
+            <div class="paid-list-sub">Date: ${escapeHtml(dateText)}</div>
+          </div>
+          <div style="text-align:right;">
+            <strong>${amtText}</strong>
+            <div class="paid-list-sub"><span class="mode-badge">${escapeHtml(modeText)}</span></div>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    document.getElementById('paidListModal').classList.add('open');
+  }
+
+  function switchReportTab(tab) {
+    currentReportTab = tab;
+    document.getElementById('tabPending').classList.toggle('active', tab === 'pending');
+    document.getElementById('tabPaid').classList.toggle('active', tab === 'paid');
+    document.getElementById('tabInactive').classList.toggle('active', tab === 'inactive');
+    renderReportList();
+  }
+
+  function renderReportList() {
+    const container = document.getElementById('reportListContainer');
+    container.innerHTML = '';
+
+    const counts = buildAttendanceCountMap();
+    let list = [];
+    if (currentReportTab === 'pending') {
+      list = db.students.filter(s => s.active && getClassBalance(s, counts[s.id] || 0) < 0);
+    } else if (currentReportTab === 'paid') {
+      list = db.students.filter(s => s.active && getClassBalance(s, counts[s.id] || 0) >= 0);
+    } else {
+      list = db.students.filter(s => !s.active);
+    }
+
+    if (!list.length) {
+      container.innerHTML = `<div style="font-size:12px; color:var(--muted); text-align:center; padding:8px;">No students in this list.</div>`;
+      return;
+    }
+
+    list.sort((a, b) => a.name.localeCompare(b.name)).forEach(s => {
+      const bal = getClassBalance(s, counts[s.id] || 0);
+      const row = document.createElement('div');
+      row.className = 'dropdown-item';
+      row.style.border = '1px solid #f1f5f9';
+      row.style.borderRadius = '8px';
+
+      if (currentReportTab === 'inactive') {
+        row.innerHTML = `
+          <span>${escapeHtml(s.name)}</span>
+          <span style="font-size:11px; color:var(--muted);">Activate on Edit tab</span>
+        `;
+      } else {
+        const cls = bal < 0 ? 'badge-red' : 'badge-green';
+        row.onclick = () => {
+          selectedStudentId = s.id;
+          renderSelectedStudent();
+        };
+        row.innerHTML = `
+          <span>${escapeHtml(s.name)}</span>
+          <span class="${cls}">${Math.abs(bal)} ${bal < 0 ? 'due' : 'left'}</span>
+        `;
+      }
+      container.appendChild(row);
+    });
+  }
+
+  // Show every student who has a saved comment. Selecting a name opens
+  // that student's Edit form, where the full comment can be read or updated.
+  function openStudentCommentsModal() {
+    const studentsWithComments = db.students
+      .filter(s => typeof s.comment === 'string' && s.comment.trim() !== '')
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+    const list = document.getElementById('studentCommentsList');
+    const count = document.getElementById('studentCommentsCount');
+    list.innerHTML = '';
+    count.textContent = `${studentsWithComments.length} student${studentsWithComments.length === 1 ? '' : 's'} with comments`;
+
+    if (!studentsWithComments.length) {
+      list.innerHTML = '<div style="padding:12px; text-align:center; color:var(--muted); font-size:13px;">No student comments have been added yet.</div>';
+    } else {
+      studentsWithComments.forEach(student => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'dropdown-item';
+        item.style.width = '100%';
+        item.style.border = '1px solid var(--border)';
+        item.style.borderRadius = '8px';
+        item.style.background = '#f8fafc';
+        item.style.textAlign = 'left';
+        item.innerHTML = `
+          <span style="font-weight:700; color:var(--primary);">${escapeHtml(student.name)}</span>
+          <span style="font-size:11px; color:var(--muted);">${student.active ? 'Active' : 'Deactivated'} · View comment ›</span>
+        `;
+        item.onclick = () => {
+          editSelectedStudentId = student.id;
+          document.getElementById('editSearch').value = '';
+          renderEditSearch();
+          renderEditFormCard();
+          closeModal('studentCommentsModal');
+          document.getElementById('editStudentFormCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+        list.appendChild(item);
+      });
+    }
+
+    document.getElementById('studentCommentsModal').classList.add('open');
+  }
+
+  // Edit Page Functions
+  function renderEditSearch() {
+    const q = document.getElementById('editSearch').value.trim().toLowerCase();
+    const container = document.getElementById('editSearchResults');
+    container.innerHTML = '';
+
+    const sorted = [...db.students].sort((a, b) => a.name.localeCompare(b.name));
+    const matches = sorted.filter(s => s.name.toLowerCase().includes(q));
+
+    matches.forEach(s => {
+      const item = document.createElement('div');
+      item.className = 'dropdown-item';
+      item.onclick = () => {
+        editSelectedStudentId = s.id;
+        renderEditFormCard();
+      };
+      item.innerHTML = `
+        <span>${escapeHtml(s.name)}</span>
+        <span style="font-size:11px; font-weight:700; color:${s.active ? 'var(--green)' : 'var(--red)'};">
+          ${s.active ? 'Active' : 'Deactivated'}
+        </span>
+      `;
+      container.appendChild(item);
+    });
+  }
+
+  function renderEditFormCard() {
+    const card = document.getElementById('editStudentFormCard');
+    const student = db.students.find(s => s.id === editSelectedStudentId);
+    if (!student) {
+      card.classList.add('hidden');
+      return;
+    }
+    card.classList.remove('hidden');
+    document.getElementById('editCurrentTitle').textContent = student.name;
+    document.getElementById('editPageNameInput').value = student.name;
+    document.getElementById('editPageCommentInput').value = typeof student.comment === 'string' ? student.comment : '';
+
+    document.getElementById('editPageDupError').style.display = 'none';
+
+    const badge = document.getElementById('editStatusBadge');
+    badge.textContent = student.active ? 'Active' : 'Deactivated';
+    badge.className = 'pill ' + (student.active ? 'pill-green' : 'pill-red');
+
+    const btn = document.getElementById('editPageToggleStatusBtn');
+    if (student.active) {
+      btn.textContent = 'Deactivate (Hide from Attendance)';
+      btn.className = 'btn-deactivate';
+    } else {
+      btn.textContent = 'Activate (Show in Attendance)';
+      btn.className = 'btn-activate';
+    }
+  }
+
+  function saveEditPageStudent() {
+    const student = db.students.find(s => s.id === editSelectedStudentId);
+    if (!student) return;
+
+    const newName = document.getElementById('editPageNameInput').value.trim();
+    const newComment = document.getElementById('editPageCommentInput').value.trim();
+
+    if (!newName) return;
+    const dup = db.students.some(s => s.id !== student.id && s.name.toLowerCase() === newName.toLowerCase());
+    if (dup) {
+      document.getElementById('editPageDupError').style.display = 'block';
+      return;
+    }
+
+    recordUndoSnapshot(`Edit "${student.name}"`);
+
+    student.name = newName;
+    student.comment = newComment;
+
+    saveData();
+    renderEditSearch();
+    renderEditFormCard();
+    renderSelectedStudent();
+    showToast('Student details saved');
+  }
+
+  function toggleStatusFromEditPage() {
+    const student = db.students.find(s => s.id === editSelectedStudentId);
+    if (!student) return;
+    const nextState = !student.active;
+    recordUndoSnapshot(`${nextState ? 'Activate' : 'Deactivate'} "${student.name}"`);
+    student.active = nextState;
+    saveData();
+    renderEditSearch();
+    renderEditFormCard();
+    showToast(student.active ? `${student.name} Activated` : `${student.name} Deactivated`);
+  }
+
+  async function deleteStudentFromEditPage() {
+    const student = db.students.find(s => s.id === editSelectedStudentId);
+    if (!student) return;
+
+    const confirmed = await showConfirmDialog(
+      'Delete Student',
+      `Permanently delete "${student.name}" from the backend database (IndexedDB), including their attendance and fee records?`,
+      'Delete',
+      true
+    );
+    if (!confirmed) return;
+
+    const deletedId = student.id;
+    const deletedName = student.name;
+
+    recordUndoSnapshot(`Delete "${deletedName}"`);
+
+    db.students = db.students.filter(s => s.id !== deletedId);
+    db.payments = db.payments.filter(p => p.studentId !== deletedId);
+
+    for (const dateKey in db.attendance) {
+      db.attendance[dateKey] = (db.attendance[dateKey] || []).filter(id => id !== deletedId);
+    }
+
+    if (selectedStudentId === deletedId) {
+      selectedStudentId = null;
+    }
+    editSelectedStudentId = db.students[0]?.id || null;
+
+    await saveData();
+    renderEditSearch();
+    renderEditFormCard();
+    renderAttendance();
+    showToast(`"${deletedName}" deleted from database`);
+  }
+
+  // Excel (.CSV) Export (Includes Fee Payment Date in dd-mmm-yyyy, Payment Mode, and Student Comment)
+  function exportToExcelCSV() {
+    const counts = buildAttendanceCountMap();
+    const rows = [
+      [
+        "Student Name",
+        "Status",
+        "Comment",
+        "Total Paid Classes",
+        "Total Attended Classes",
+        "Class Balance (+Left / -Due)",
+        "Total Fee Paid (INR)",
+        "Last Fee Amount (INR)",
+        "Last Fee Payment Mode",
+        "Last Fee Payment Date",
+        "All Fee Payment Dates, Modes & Amounts"
+      ]
+    ];
+
+    const sorted = [...db.students].sort((a, b) => a.name.localeCompare(b.name));
+    sorted.forEach(s => {
+      const attended = counts[s.id] || 0;
+      const bal = (Number(s.classesBought) || 0) - attended;
+      const stuPayments = getStudentPaymentsSorted(s.id);
+
+      const paidAmt = stuPayments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+      const lastP = stuPayments.length ? stuPayments[stuPayments.length - 1] : null;
+      const allDatesStr = stuPayments
+        .map(p => `${p.date ? formatDisplayDate(p.date) : 'N/A'} [${normalizePaymentMode(p.mode)}] (Rs.${p.amount})`)
+        .join(" | ");
+
+      rows.push([
+        s.name,
+        s.active ? "Active" : "Deactivated",
+        typeof s.comment === 'string' ? s.comment : "",
+        Number(s.classesBought) || 0,
+        attended,
+        bal,
+        paidAmt,
+        lastP ? Number(lastP.amount) || 0 : 0,
+        lastP ? normalizePaymentMode(lastP.mode) : "",
+        lastP && lastP.date ? formatDisplayDate(lastP.date) : "",
+        allDatesStr
+      ]);
+    });
+
+    const csvContent = rows
+      .map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(","))
+      .join("\n");
+
+    const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Student_Fee_Record_${formatDisplayDate(todayStr)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast("Excel (.CSV) with fee dates & comments exported!");
+  }
+
+  // Backup & Restore
+  function downloadBackup() {
+    const payload = JSON.stringify(normalizeState(cloneState(db)), null, 2);
+    const blob = new Blob([payload], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `attendance_fee_backup_${formatDisplayDate(todayStr)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast("Backup downloaded!");
+  }
+
+  function restoreBackup(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const imported = JSON.parse(e.target.result);
+        if (!Array.isArray(imported.students) || typeof imported.attendance !== 'object' || !Array.isArray(imported.payments)) {
+          showToast("Invalid backup file");
+          return;
+        }
+        recordUndoSnapshot('Restore backup');
+        db = normalizeState({
+          students: imported.students,
+          attendance: imported.attendance,
+          payments: imported.payments
+        });
+        await writeFullStateToIDB(db);
+        selectedStudentId = null;
+        editSelectedStudentId = db.students[0]?.id || null;
+        renderAttendance();
+        renderFeeSearch();
+        renderSelectedStudent();
+        renderCollection();
+        renderReportList();
+        renderEditSearch();
+        renderEditFormCard();
+        showToast("Backup restored to IndexedDB!");
+      } catch (err) {
+        showToast("Could not read backup file");
+      }
+      event.target.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // Start IndexedDB Storage
+  initStorage();
+</script>
+<script>
+  // PWA setup: the IndexedDB database remains local to this browser and website origin.
+  if (navigator.storage && navigator.storage.persist) {
+    navigator.storage.persist().catch(() => {});
+  }
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Service worker registration failed:', err));
+    });
+  }
+
+  let deferredInstallPrompt = null;
+  const installBanner = document.getElementById('installBanner');
+  const installAppBtn = document.getElementById('installAppBtn');
+  const dismissInstallBtn = document.getElementById('dismissInstallBtn');
+
+  const isStandaloneApp = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (isStandaloneApp() && installBanner) installBanner.hidden = true;
+
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    if (installBanner && !isStandaloneApp()) installBanner.hidden = false;
+  });
+
+  if (installAppBtn) installAppBtn.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    if (installBanner) installBanner.hidden = true;
+  });
+
+  if (dismissInstallBtn) dismissInstallBtn.addEventListener('click', () => {
+    if (installBanner) installBanner.hidden = true;
+  });
+
+  window.addEventListener('appinstalled', () => {
+    if (installBanner) installBanner.hidden = true;
+    deferredInstallPrompt = null;
+  });
+</script>
+</body>
+</html>
