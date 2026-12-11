@@ -3,15 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Maharathi Student Management</title>
-<meta name="theme-color" content="#1a73e8" />
-<meta name="description" content="Maharathi Student Management — attendance, fees and student records." />
-<meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<link rel="manifest" href="./manifest.webmanifest" />
-<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
-<link rel="apple-touch-icon" href="./icons/icon-192.png" />
+<title>Attendance, Fee Record & Edit System (IndexedDB)</title>
 <style>
   :root {
     --primary: #1a73e8;
@@ -561,20 +553,6 @@
   }
   .toast.show { opacity: 1; }
   .hidden { display: none !important; }
-
-  .install-banner {
-    position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%);
-    width: min(456px, calc(100% - 24px)); background: #0f172a; color: #fff;
-    border-radius: 14px; padding: 12px; display: flex; align-items: center;
-    gap: 10px; box-shadow: 0 8px 28px rgba(0,0,0,.24); z-index: 60;
-  }
-  .install-banner[hidden] { display: none !important; }
-  .install-banner-text { flex: 1; font-size: 12px; line-height: 1.35; }
-  .install-banner-text strong { display: block; font-size: 13px; margin-bottom: 2px; }
-  .install-action { border: 0; border-radius: 9px; padding: 9px 12px; background: #fff;
-    color: #1a73e8; font-size: 12px; font-weight: 800; white-space: nowrap; }
-  .install-dismiss { border: 0; background: transparent; color: #cbd5e1; font-size: 20px; padding: 0 3px; }
-
 </style>
 </head>
 <body>
@@ -617,7 +595,7 @@
 
   <!-- STICKY ATTENDANCE PRESENT COUNTER -->
   <div class="present-footer" id="attendanceFooter">
-    <span>Students Present on Selected Date</span>
+    <a href="#presentStudentsModal" id="presentStudentsLink" style="color:inherit; text-decoration:underline; text-underline-offset:3px;" aria-haspopup="dialog" onclick="event.preventDefault(); openPresentStudents();">Students Present on Selected Date</a>
     <span class="present-count" id="presentCountBadge">0 / 0</span>
   </div>
 
@@ -795,6 +773,20 @@
     </button>
   </div>
 
+  <!-- STUDENTS PRESENT ON SELECTED DATE -->
+  <div class="modal-backdrop" id="presentStudentsModal" onclick="if (event.target === this) closePresentStudents();">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="presentStudentsTitle" aria-describedby="presentStudentsSummary">
+      <div class="cal-header">
+        <div>
+          <h3 id="presentStudentsTitle">Students Present</h3>
+          <div id="presentStudentsSummary" style="font-size:12px; color:var(--muted);"></div>
+        </div>
+        <button type="button" class="btn-secondary" id="closePresentStudentsBtn" aria-label="Close present students list" onclick="closePresentStudents()">✕</button>
+      </div>
+      <div id="presentStudentsList"></div>
+    </div>
+  </div>
+
   <!-- ADD NEW STUDENT MODAL -->
   <div class="modal-backdrop" id="addModal">
     <div class="modal">
@@ -886,12 +878,6 @@
   </div>
 
   <div class="toast" id="toast">Saved!</div>
-</div>
-
-<div class="install-banner" id="installBanner" hidden>
-  <div class="install-banner-text"><strong>Install Maharathi app</strong>Add it to your Android home screen for quick access.</div>
-  <button class="install-action" id="installAppBtn" type="button">Install</button>
-  <button class="install-dismiss" id="dismissInstallBtn" type="button" aria-label="Dismiss">×</button>
 </div>
 
 <script>
@@ -1398,6 +1384,50 @@
     selectedDate = attDateInput.value;
     renderAttendance();
   }
+
+  function openPresentStudents() {
+    const presentIds = new Set(db.attendance[selectedDate] || []);
+    const students = db.students
+      .filter(student => presentIds.has(student.id))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    document.getElementById('presentStudentsSummary').textContent =
+      `${formatDisplayDate(selectedDate)} • ${students.length} student${students.length === 1 ? '' : 's'} present`;
+    const list = document.getElementById('presentStudentsList');
+    list.innerHTML = '';
+    if (!students.length) {
+      const empty = document.createElement('p');
+      empty.style.cssText = 'color:var(--muted); font-size:13px; text-align:center; padding:16px 0;';
+      empty.textContent = 'No students were marked present on this date.';
+      list.appendChild(empty);
+    } else {
+      const names = document.createElement('ol');
+      names.style.cssText = 'margin:0; padding-left:26px; font-size:14px;';
+      students.forEach(student => {
+        const row = document.createElement('li');
+        row.style.cssText = 'padding:10px 4px; border-bottom:1px solid var(--border);';
+        row.textContent = student.name + (student.active ? '' : ' (Deactivated)');
+        names.appendChild(row);
+      });
+      list.appendChild(names);
+    }
+    document.getElementById('presentStudentsModal').classList.add('open');
+    document.getElementById('closePresentStudentsBtn').focus();
+  }
+
+  function closePresentStudents() {
+    closeModal('presentStudentsModal');
+    document.getElementById('presentStudentsLink').focus();
+  }
+
+  document.getElementById('presentStudentsModal').addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closePresentStudents();
+    } else if (event.key === 'Tab') {
+      event.preventDefault();
+      document.getElementById('closePresentStudentsBtn').focus();
+    }
+  });
 
   function renderAttendance() {
     document.getElementById('prevDayBtn').disabled = (selectedDate <= minDateStr);
@@ -2165,47 +2195,6 @@
   // Start IndexedDB Storage
   initStorage();
 </script>
-<script>
-  // PWA setup: the IndexedDB database remains local to this browser and website origin.
-  if (navigator.storage && navigator.storage.persist) {
-    navigator.storage.persist().catch(() => {});
-  }
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Service worker registration failed:', err));
-    });
-  }
-
-  let deferredInstallPrompt = null;
-  const installBanner = document.getElementById('installBanner');
-  const installAppBtn = document.getElementById('installAppBtn');
-  const dismissInstallBtn = document.getElementById('dismissInstallBtn');
-
-  const isStandaloneApp = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-  if (isStandaloneApp() && installBanner) installBanner.hidden = true;
-
-  window.addEventListener('beforeinstallprompt', (event) => {
-    event.preventDefault();
-    deferredInstallPrompt = event;
-    if (installBanner && !isStandaloneApp()) installBanner.hidden = false;
-  });
-
-  if (installAppBtn) installAppBtn.addEventListener('click', async () => {
-    if (!deferredInstallPrompt) return;
-    deferredInstallPrompt.prompt();
-    await deferredInstallPrompt.userChoice;
-    deferredInstallPrompt = null;
-    if (installBanner) installBanner.hidden = true;
-  });
-
-  if (dismissInstallBtn) dismissInstallBtn.addEventListener('click', () => {
-    if (installBanner) installBanner.hidden = true;
-  });
-
-  window.addEventListener('appinstalled', () => {
-    if (installBanner) installBanner.hidden = true;
-    deferredInstallPrompt = null;
-  });
-</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
