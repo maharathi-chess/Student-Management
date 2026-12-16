@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Attendance, Fee Record & Settings System (IndexedDB)</title>
+<title>Attendance, Progress, Fee Record & Settings System (IndexedDB)</title>
 <style>
   :root {
     --primary: #1a73e8;
@@ -301,17 +301,6 @@
     font-size: 14px;
     cursor: pointer;
   }
-  .btn-excel {
-    background: #15803d;
-    color: #fff;
-    border: none;
-    padding: 10px;
-    border-radius: 8px;
-    font-weight: 700;
-    font-size: 13px;
-    cursor: pointer;
-    width: 100%;
-  }
   .btn-secondary {
     background: #f1f5f9;
     color: var(--text);
@@ -437,6 +426,326 @@
     color: #334155;
   }
 
+  /* Progress Page Styles */
+  .progress-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--border);
+  }
+  .progress-section-heading {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .btn-toggle-section {
+    background: #eff6ff;
+    color: var(--primary);
+    border: 1px solid #bfdbfe;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-toggle-section:hover {
+    background: #dbeafe;
+  }
+  .btn-toggle-book {
+    background: #ffffff;
+    color: var(--primary-dark);
+    border: 1px solid #cbd5e1;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-toggle-book:hover {
+    background: #eff6ff;
+  }
+  .progress-book-block {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    padding: 8px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .progress-book-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .progress-book-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--primary-dark);
+  }
+  .progress-book-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex: 1;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .progress-book-done {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #15803d;
+    background: #f0fdf4;
+    border: 1px solid #22c55e;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.2;
+    flex-shrink: 0;
+  }
+  .export-progress-btn {
+    width: 100%;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .export-progress-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .progress-topic-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .progress-topic-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+    line-height: 1.25;
+    padding: 2px 0;
+  }
+  .progress-topic-label {
+    flex: 1;
+    color: var(--text);
+  }
+  .status-light {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: inline-block;
+    background: #cbd5e1;
+    border: 1px solid #94a3b8;
+    transition: all 0.15s ease;
+  }
+  .status-light.done {
+    background: #22c55e;
+    border-color: #15803d;
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.85);
+  }
+  .status-light.running {
+    background: #facc15;
+    border-color: #ca8a04;
+    box-shadow: 0 0 8px rgba(250, 204, 21, 0.9);
+  }
+  .subtopic-bracket {
+    color: #475569;
+    font-weight: 600;
+    margin-left: 3px;
+  }
+  .weekly-progress-gap {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .weekly-mark-done {
+    color: var(--green);
+    font-weight: 800;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .weekly-mark-notdone {
+    color: var(--red);
+    font-weight: 800;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  /* Progress Modal Editor Styles */
+  .modal-book-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .modal-book-header {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .modal-topic-item {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .modal-topic-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .modal-topic-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    flex: 1;
+  }
+  .modal-topic-select {
+    padding: 5px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #fff;
+    color: var(--text);
+  }
+  .btn-plus-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--primary);
+    background: #eff6ff;
+    color: var(--primary);
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .btn-plus-circle:hover {
+    background: var(--primary);
+    color: #fff;
+  }
+  .btn-minus-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid #fca5a5;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 21px;
+    line-height: 1;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .btn-minus-circle:hover {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #fff;
+  }
+  .btn-minus-circle:focus-visible {
+    outline: 3px solid rgba(220, 38, 38, 0.25);
+    outline-offset: 2px;
+  }
+  .btn-minus-circle.small {
+    width: 30px;
+    height: 30px;
+    font-size: 19px;
+  }
+  .progress-editor-button-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .modal-book-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .inline-add-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .inline-add-row input {
+    flex: 1;
+    padding: 7px 9px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  .weekly-editor-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .weekly-editor-row input {
+    flex: 1;
+    padding: 7px 9px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  .weekly-editor-row select {
+    padding: 7px 6px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #fff;
+    color: var(--text);
+  }
+  .week-pill-tag {
+    display: inline-block;
+    background: #eff6ff;
+    color: var(--primary-dark);
+    border: 1px solid #bfdbfe;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .saved-week-chip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 6px 9px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .saved-week-chip:hover {
+    border-color: var(--primary);
+    background: #eff6ff;
+  }
+
   /* Fee History List inside Modal */
   .history-list { display: flex; flex-direction: column; gap: 6px; }
   .history-row {
@@ -476,7 +785,7 @@
   }
   .cal-day.empty { background: transparent; }
 
-  /* 3-Tab Bottom Nav */
+  /* 4-Tab Bottom Nav */
   .bottom-nav {
     position: fixed;
     bottom: 0;
@@ -487,7 +796,7 @@
     background: var(--card);
     border-top: 1px solid var(--border);
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: repeat(4, 1fr);
     padding: 6px 0;
     z-index: 10;
   }
@@ -498,8 +807,8 @@
     flex-direction: column;
     align-items: center;
     gap: 2px;
-    padding: 4px;
-    font-size: 12px;
+    padding: 4px 2px;
+    font-size: 11px;
     font-weight: 600;
     color: var(--muted);
     cursor: pointer;
@@ -605,7 +914,46 @@
     <span class="present-count" id="presentCountBadge">0 / 0</span>
   </div>
 
-  <!-- PAGE 2: FEE RECORD -->
+  <!-- PAGE 2: PROGRESS -->
+  <div class="content hidden" id="progressPage">
+    <div class="card">
+      <div class="card-title">Search Student Progress</div>
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="progressSearch" placeholder="Type student name to search..." oninput="onProgressSearchInput()" />
+      </div>
+      <div class="dropdown-results hidden" id="progressSearchResults"></div>
+
+      <div id="progressStudentView" class="hidden" style="display:flex; flex-direction:column; gap:8px; margin-top:4px;">
+        <div style="font-size:15px; font-weight:800; color:var(--primary-dark);" id="progressSelectedStudentName"></div>
+
+        <!-- Overall Progress with Show/Hide on right -->
+        <div class="progress-section-header">
+          <div class="progress-section-heading">Overall Progress</div>
+          <button type="button" class="btn-toggle-section" id="toggleOverallBtn" onclick="toggleProgressSection('overall')">Hide</button>
+        </div>
+        <div id="overallProgressBooksContainer" style="display:flex; flex-direction:column; gap:7px;"></div>
+
+        <!-- Weekly Progress with Show/Hide on right -->
+        <div class="weekly-progress-gap">
+          <div class="progress-section-header">
+            <div class="progress-section-heading">Weekly Progress</div>
+            <button type="button" class="btn-toggle-section" id="toggleWeeklyBtn" onclick="toggleProgressSection('weekly')">Hide</button>
+          </div>
+          <div id="weeklyProgressDisplay" style="display:flex; flex-direction:column; gap:7px;"></div>
+        </div>
+      </div>
+
+      <div id="progressEmptyPrompt" style="font-size:12px; color:var(--muted); padding:6px 2px;">
+        Search and select a student to view Overall Progress and Weekly Progress.
+      </div>
+    </div>
+    <button type="button" class="btn-ok export-progress-btn" id="exportProgressBtn" onclick="exportProgressReportPng()" disabled>
+      <span aria-hidden="true">⬇</span> Export Student Progress (PNG)
+    </button>
+  </div>
+
+  <!-- PAGE 3: FEE RECORD -->
   <div class="content hidden" id="feePage">
     <!-- 1. Search & Enter Fee -->
     <div class="card">
@@ -703,7 +1051,7 @@
     </div>
   </div>
 
-  <!-- PAGE 3: EDIT -->
+  <!-- PAGE 4: SETTINGS (EDIT) -->
   <div class="content hidden" id="editPage">
     <!-- 1. Search & Edit Student Name, Comment & Active Status -->
     <div class="card">
@@ -719,6 +1067,8 @@
           <strong id="editCurrentTitle" style="font-size:14px;">Selected Student</strong>
           <span class="pill pill-neutral" id="editStatusBadge">Active</span>
         </div>
+
+        <button class="btn-secondary" style="background:#eff6ff; border-color:#93c5fd; color:var(--primary-dark);" onclick="openProgressModal()">📘 Progress</button>
 
         <div class="field">
           <label for="editPageNameInput">Student Name (Edit Spelling)</label>
@@ -740,18 +1090,9 @@
       <button class="btn-secondary" style="width:100%;" id="viewCommentsBtn" onclick="openStudentCommentsModal()">💬 View Students with Comments</button>
     </div>
 
-    <!-- 2. Export to Excel (Includes Fee Payment Date) -->
+    <!-- 2. Local Backup & Restore -->
     <div class="card">
-      <div class="card-title">2. Export to Excel (.CSV)</div>
-      <p style="font-size:12px; color:var(--muted); line-height:1.4;">
-        Exports student balances, total paid amounts, payment modes, comments, and fee payment dates (dd-mmm-yyyy) into an Excel-compatible CSV file.
-      </p>
-      <button class="btn-excel" onclick="exportToExcelCSV()">📊 Export to Excel (With Fee Dates)</button>
-    </div>
-
-    <!-- 3. Local Backup & Restore -->
-    <div class="card">
-      <div class="card-title">3. Backup & Restore</div>
+      <div class="card-title">2. Backup & Restore</div>
       <p style="font-size:12px; color:var(--muted); line-height:1.4;">
         Stored locally in IndexedDB on this phone. Download a backup file to share with another phone, or restore a backup file onto this phone.
       </p>
@@ -763,11 +1104,15 @@
     </div>
   </div>
 
-  <!-- 3-TAB BOTTOM NAVIGATION -->
+  <!-- 4-TAB BOTTOM NAVIGATION -->
   <div class="bottom-nav">
     <button class="nav-btn active" id="navAtt" onclick="switchPage('attendance')">
       <span class="nav-icon">☑️</span>
       <span>Attendance</span>
+    </button>
+    <button class="nav-btn" id="navProgress" onclick="switchPage('progress')">
+      <span class="nav-icon">📚</span>
+      <span>Progress</span>
     </button>
     <button class="nav-btn" id="navFee" onclick="switchPage('fee')">
       <span class="nav-icon">₹</span>
@@ -777,6 +1122,91 @@
       <span class="nav-icon">🛠️</span>
       <span>Settings</span>
     </button>
+  </div>
+
+  <!-- PROGRESS EDITOR MODAL IN SETTINGS -->
+  <div class="modal-backdrop" id="progressModal" onclick="if (event.target === this) closeModal('progressModal');">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="progressModalTitle">
+      <div class="cal-header">
+        <div>
+          <h3 id="progressModalTitle">Progress</h3>
+          <div style="font-size:11px; font-weight:500; color:var(--muted);" id="progressModalStudentSub">Student</div>
+        </div>
+        <button type="button" class="btn-secondary" onclick="closeModal('progressModal')">✕</button>
+      </div>
+
+      <div class="progress-section-heading" style="font-size:14px;">Overall Progress</div>
+      <div id="progressModalBooksList" style="display:flex; flex-direction:column; gap:10px;"></div>
+
+      <div>
+        <div class="progress-editor-button-pair">
+          <button type="button" class="btn-plus-circle" id="addBookPlusBtn" title="Add Book" aria-label="Add a book" onclick="openNewBookInput()">+</button>
+          <button type="button" class="btn-minus-circle" id="removeBookMinusBtn" title="Cancel book entry or remove the most recently added custom book" aria-label="Cancel book entry or remove the most recently added custom book" onclick="removeLastAddedBook()">−</button>
+        </div>
+        <div id="newBookInputWrap" class="hidden" style="margin-top:8px; display:flex; flex-direction:column; gap:6px;">
+          <label style="font-size:11px; font-weight:700; color:var(--muted);">Book Name</label>
+          <div class="inline-add-row">
+            <input type="text" id="newBookNameInput" placeholder="Enter book name..." />
+            <button type="button" class="btn-ok" style="padding:7px 14px; font-size:13px;" onclick="confirmNewBookName()">OK</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- WEEKLY PROGRESS EDITOR IN SETTINGS MODAL -->
+      <div class="weekly-progress-gap" style="margin-top:8px; border-top:1px solid var(--border); padding-top:10px;">
+        <div class="progress-section-heading" style="font-size:14px;">Weekly Progress</div>
+
+        <div class="modal-book-card" style="gap:9px;">
+          <div class="field">
+            <label for="weekCycleSelect">Week Cycle</label>
+            <select id="weekCycleSelect" onchange="onWeekCycleChange()">
+              <option value="">-- Select Day --</option>
+              <option value="Monday">Monday</option>
+              <option value="Tuesday">Tuesday</option>
+              <option value="Wednesday">Wednesday</option>
+              <option value="Thursday">Thursday</option>
+              <option value="Friday">Friday</option>
+              <option value="Saturday">Saturday</option>
+              <option value="Sunday">Sunday</option>
+            </select>
+          </div>
+
+          <div id="weeklyDatePickerSection" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+            <div class="input-row">
+              <div class="field">
+                <label for="weeklyFromDate">From Date</label>
+                <input type="date" id="weeklyFromDate" onchange="onWeeklyDateRangeChange()" />
+              </div>
+              <div class="field">
+                <label for="weeklyToDate">To Date</label>
+                <input type="date" id="weeklyToDate" onchange="onWeeklyDateRangeChange()" />
+              </div>
+            </div>
+          </div>
+
+          <div id="weeklyTopicsEntrySection" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+            <div>
+              <span class="week-pill-tag" id="weeklySelectedNameBadge">Week (7-Dec to 14-Dec)</span>
+            </div>
+            <div id="weeklyTopicsRowsContainer" style="display:flex; flex-direction:column; gap:6px;"></div>
+            <div class="progress-editor-button-pair">
+              <button type="button" class="btn-secondary" style="font-size:11px; padding:5px 9px;" onclick="startAnotherWeekEntry()">+ Select Another Week</button>
+              <button type="button" class="btn-minus-circle small" title="Remove the selected week's progress" aria-label="Remove the selected week's progress" onclick="removeActiveWeekEntry()">−</button>
+            </div>
+          </div>
+
+          <div id="savedWeeksSummaryBox" class="hidden" style="display:flex; flex-direction:column; gap:5px; border-top:1px dashed #cbd5e1; padding-top:7px;">
+            <div style="font-size:11px; font-weight:700; color:var(--muted);">Recorded Weeks (Tap to edit):</div>
+            <div id="savedWeeksListContainer" style="display:flex; flex-direction:column; gap:5px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:4px;">
+        <button type="button" class="btn-secondary" style="flex:1" onclick="closeModal('progressModal')">Cancel</button>
+        <button type="button" class="btn-ok" style="flex:1" onclick="saveProgressFromModal()">Save Progress</button>
+      </div>
+    </div>
   </div>
 
   <!-- STUDENTS PRESENT ON SELECTED DATE -->
@@ -901,8 +1331,18 @@
   const DB_VERSION = 1;
   const LEGACY_LOCALSTORAGE_KEY = 'STUDENT_ATTENDANCE_FEE_SYSTEM_V2';
   const MAX_UNDO_STEPS = 20;
+  const WEEKLY_RETENTION_DAYS = 56;
 
   const MONTH_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const DAY_NAME_TO_INDEX = {
+    Sunday: 0,
+    Monday: 1,
+    Tuesday: 2,
+    Wednesday: 3,
+    Thursday: 4,
+    Friday: 5,
+    Saturday: 6
+  };
 
   const formatISO = (d) => {
     const y = d.getFullYear();
@@ -929,6 +1369,20 @@
     return `${String(day).padStart(2, '0')}-${mon}-${y}`;
   };
 
+  const formatShortDayMonth = (isoStr) => {
+    if (!isoStr) return '';
+    const parts = String(isoStr).split('-');
+    if (parts.length !== 3) return String(isoStr);
+    const mIdx = parseInt(parts[1], 10) - 1;
+    const day = parseInt(parts[2], 10);
+    const mon = MONTH_SHORT[mIdx] || 'Jan';
+    return `${day}-${mon}`;
+  };
+
+  const formatWeekLabel = (fromDate, toDate) => {
+    return `Week (${formatShortDayMonth(fromDate)} to ${formatShortDayMonth(toDate)})`;
+  };
+
   const todayObj = new Date();
   const todayStr = formatISO(todayObj);
   const firstOfCurrentMonthStr = formatISO(new Date(todayObj.getFullYear(), todayObj.getMonth(), 1));
@@ -945,14 +1399,157 @@
     return formatISO(d);
   };
 
+  const fiftySixDaysAgoStr = pastDate(WEEKLY_RETENTION_DAYS);
+
+  function isWeekOlderThan56Days(week) {
+    if (!week) return false;
+    const refDate = String(week.toDate || week.fromDate || '').trim();
+    if (!refDate) return false;
+    return refDate < fiftySixDaysAgoStr;
+  }
+
+  function pruneExpiredWeeks(weeksList) {
+    if (!Array.isArray(weeksList)) return [];
+    return weeksList.filter(w => !isWeekOlderThan56Days(w));
+  }
+
   function normalizePaymentMode(mode) {
     return String(mode || '').trim().toLowerCase() === 'cash' ? 'Cash' : 'UPI';
+  }
+
+  function createDefaultProgress() {
+    return {
+      books: [
+        {
+          id: 'book-1a',
+          title: 'Chess School 1a',
+          isCustom: false,
+          topics: [
+            { id: 't-1', name: 'Stage 1', status: '', subTopic: '' },
+            { id: 't-2', name: 'Stage 2', status: '', subTopic: '' },
+            { id: 't-3', name: 'Stage 3', status: '', subTopic: '' }
+          ]
+        },
+        {
+          id: 'book-1b',
+          title: 'Chess School 1b',
+          isCustom: false,
+          topics: [
+            { id: 't-4', name: 'Stage 4', status: '', subTopic: '' },
+            { id: 't-5', name: 'Stage 5', status: '', subTopic: '' },
+            { id: 't-6', name: 'Stage 6', status: '', subTopic: '' }
+          ]
+        }
+      ],
+      weeklyProgress: {
+        weekCycle: '',
+        weeks: []
+      }
+    };
+  }
+
+  function normalizeWeeklyProgress(rawWeekly) {
+    if (!rawWeekly || typeof rawWeekly !== 'object') {
+      return { weekCycle: '', weeks: [] };
+    }
+    const weekCycle = typeof rawWeekly.weekCycle === 'string' ? rawWeekly.weekCycle : '';
+    const filteredWeeks = pruneExpiredWeeks(Array.isArray(rawWeekly.weeks) ? rawWeekly.weeks : []);
+    const weeks = filteredWeeks
+      .filter(w => w && w.fromDate && w.toDate)
+      .map((w, idx) => ({
+        id: w.id || `week-${w.fromDate}-${w.toDate}-${idx}`,
+        fromDate: String(w.fromDate),
+        toDate: String(w.toDate),
+        topics: Array.isArray(w.topics)
+          ? w.topics
+              .filter(t => t && String(t.name || '').trim() !== '')
+              .map((t, tIdx) => ({
+                id: t.id || `wt-${idx}-${tIdx}-${Date.now()}`,
+                name: String(t.name).trim(),
+                status: t.status === 'Done' || t.status === 'Not Done' ? t.status : ''
+              }))
+          : []
+      }));
+    return { weekCycle, weeks };
+  }
+
+  function normalizeProgress(raw) {
+    const def = createDefaultProgress();
+    if (!raw || !Array.isArray(raw.books) || raw.books.length === 0) {
+      return {
+        books: def.books,
+        weeklyProgress: normalizeWeeklyProgress(raw && raw.weeklyProgress)
+      };
+    }
+
+    const byTitle = new Map();
+    raw.books.forEach((b, bIdx) => {
+      if (!b || !b.title) return;
+      const cleanTopics = Array.isArray(b.topics)
+        ? b.topics
+            .filter(t => t && String(t.name || '').trim() !== '')
+            .map((t, tIdx) => {
+              const st = t.status === 'Done' || t.status === 'Running' ? t.status : '';
+              return {
+                id: t.id || `topic-${bIdx}-${tIdx}-${Date.now()}`,
+                name: String(t.name).trim(),
+                status: st,
+                subTopic: st === 'Running' ? String(t.subTopic || '') : ''
+              };
+            })
+        : [];
+      byTitle.set(String(b.title).trim().toLowerCase(), {
+        id: b.id || `book-${bIdx}-${Date.now()}`,
+        title: String(b.title).trim(),
+        isCustom: Boolean(b.isCustom),
+        topics: cleanTopics
+      });
+    });
+
+    const resultBooks = [];
+    for (const baseBook of def.books) {
+      const found = byTitle.get(baseBook.title.toLowerCase());
+      if (found) {
+        const topicMap = new Map(found.topics.map(t => [t.name.toLowerCase(), t]));
+        const mergedTopics = baseBook.topics.map(bt => {
+          const match = topicMap.get(bt.name.toLowerCase());
+          return match ? { ...bt, status: match.status, subTopic: match.subTopic } : { ...bt };
+        });
+        found.topics.forEach(ft => {
+          if (!baseBook.topics.some(bt => bt.name.toLowerCase() === ft.name.toLowerCase())) {
+            mergedTopics.push(ft);
+          }
+        });
+        resultBooks.push({
+          ...baseBook,
+          id: found.id,
+          isCustom: false,
+          topics: mergedTopics
+        });
+        byTitle.delete(baseBook.title.toLowerCase());
+      } else {
+        resultBooks.push(baseBook);
+      }
+    }
+
+    byTitle.forEach(extraBook => {
+      resultBooks.push({
+        ...extraBook,
+        isCustom: true
+      });
+    });
+
+    return {
+      books: resultBooks,
+      weeklyProgress: normalizeWeeklyProgress(raw.weeklyProgress)
+    };
   }
 
   function normalizeStudent(student) {
     return {
       ...student,
-      comment: typeof student.comment === 'string' ? student.comment : ''
+      comment: typeof student.comment === 'string' ? student.comment : '',
+      progress: normalizeProgress(student.progress)
     };
   }
 
@@ -973,11 +1570,11 @@
   function getDefaultData() {
     return {
       students: [
-        { id: 1, name: "Aarav Sharma", active: true, classesBought: 12, comment: "" },
-        { id: 2, name: "Arun", active: true, classesBought: 0, comment: "" },
-        { id: 3, name: "Bhavna Verma", active: true, classesBought: 10, comment: "" },
-        { id: 4, name: "Deepak Yadav", active: true, classesBought: 8, comment: "" },
-        { id: 5, name: "Kavita Singh", active: true, classesBought: 12, comment: "" }
+        { id: 1, name: "Aarav Sharma", active: true, classesBought: 12, comment: "", progress: createDefaultProgress() },
+        { id: 2, name: "Arun", active: true, classesBought: 0, comment: "", progress: createDefaultProgress() },
+        { id: 3, name: "Bhavna Verma", active: true, classesBought: 10, comment: "", progress: createDefaultProgress() },
+        { id: 4, name: "Deepak Yadav", active: true, classesBought: 8, comment: "", progress: createDefaultProgress() },
+        { id: 5, name: "Kavita Singh", active: true, classesBought: 12, comment: "", progress: createDefaultProgress() }
       ],
       attendance: {
         [pastDate(5)]: [1, 2, 3, 5],
@@ -1001,12 +1598,30 @@
   let undoStack = [];
   let selectedDate = todayStr;
   let pencilUnlocked = false;
+  let progressSelectedStudentId = null;
   let selectedStudentId = null;
   let editSelectedStudentId = null;
   let currentReportTab = 'pending';
   let calStudentId = null;
   let calYear = todayObj.getFullYear();
   let calMonth = todayObj.getMonth();
+
+  // Show/Hide states for Progress page sections & individual books
+  let showOverallSection = true;
+  let showWeeklySection = true;
+  let hiddenBookKeys = new Set();
+
+  // Draft state inside Progress Modal
+  let draftProgressBooks = [];
+  let pendingNewBook = null;
+
+  // Draft state inside Weekly Progress Editor in Settings Modal
+  let draftWeeklyCycle = '';
+  let draftWeeks = [];
+  let activeEditingWeekId = null;
+  let activeWeekFromDate = '';
+  let activeWeekToDate = '';
+  let activeWeekTopics = [];
 
   function showConfirmDialog(title, message, confirmLabel = 'Confirm', isDanger = false) {
     return new Promise((resolve) => {
@@ -1085,6 +1700,9 @@
     if (!db.students.some(s => s.id === selectedStudentId)) {
       selectedStudentId = null;
     }
+    if (!db.students.some(s => s.id === progressSelectedStudentId)) {
+      progressSelectedStudentId = null;
+    }
     if (!db.students.some(s => s.id === editSelectedStudentId)) {
       editSelectedStudentId = db.students[0]?.id || null;
     }
@@ -1092,6 +1710,7 @@
     await saveData();
     updateUndoButton();
     renderAttendance();
+    renderProgressPage();
     renderFeeSearch();
     renderSelectedStudent();
     renderCollection();
@@ -1195,15 +1814,27 @@
     });
   }
 
+  function hasAnyExpiredWeeks(rawStudents) {
+    if (!Array.isArray(rawStudents)) return false;
+    return rawStudents.some(s => {
+      const weeks = s && s.progress && s.progress.weeklyProgress && Array.isArray(s.progress.weeklyProgress.weeks)
+        ? s.progress.weeklyProgress.weeks
+        : [];
+      return weeks.some(isWeekOlderThan56Days);
+    });
+  }
+
   async function initStorage() {
     try {
       const database = await openIDB();
       const existing = await readAllFromIDB(database);
 
       if (existing.students.length > 0 || Object.keys(existing.attendance).length > 0 || existing.payments.length > 0) {
+        const hadExpired = hasAnyExpiredWeeks(existing.students);
         const needsMigration =
+          hadExpired ||
           existing.payments.some(p => !p.mode) ||
-          existing.students.some(s => typeof s.comment !== 'string');
+          existing.students.some(s => typeof s.comment !== 'string' || !s.progress);
         db = normalizeState(existing);
         if (needsMigration) {
           await writeFullStateToIDB(db);
@@ -1228,8 +1859,8 @@
       db = getDefaultData();
     }
 
-    // Keep Fee Record selection null initially so student names are hidden until searched/selected
     selectedStudentId = null;
+    progressSelectedStudentId = null;
     editSelectedStudentId = db.students[0]?.id || null;
     updateUndoButton();
     renderAttendance();
@@ -1297,9 +1928,10 @@
     renderAttendance();
   }
 
-  // 3-Tab Navigation
+  // 4-Tab Navigation
   function switchPage(page) {
     const isAtt = page === 'attendance';
+    const isProgress = page === 'progress';
     const isFee = page === 'fee';
     const isEdit = page === 'edit';
 
@@ -1308,20 +1940,27 @@
     document.getElementById('lockBanner').classList.toggle('hidden', !isAtt);
     document.getElementById('attendanceHeaderActions').classList.toggle('hidden', !isAtt);
 
+    document.getElementById('progressPage').classList.toggle('hidden', !isProgress);
     document.getElementById('feePage').classList.toggle('hidden', !isFee);
     document.getElementById('editPage').classList.toggle('hidden', !isEdit);
 
     document.getElementById('navAtt').classList.toggle('active', isAtt);
+    document.getElementById('navProgress').classList.toggle('active', isProgress);
     document.getElementById('navFee').classList.toggle('active', isFee);
     document.getElementById('navEdit').classList.toggle('active', isEdit);
 
     document.getElementById('headerTitle').textContent =
-      isAtt ? 'Attendance' : (isFee ? 'Fee Record' : 'Settings');
+      isAtt ? 'Attendance'
+      : isProgress ? 'Progress'
+      : isFee ? 'Fee Record'
+      : 'Settings';
 
     if (isAtt) {
       renderAttendance();
+    } else if (isProgress) {
+      renderProgressSearch();
+      renderProgressPage();
     } else if (isFee) {
-      // Clear search and hide student names/selected card until user searches or explicitly clicks a student
       document.getElementById('feeSearch').value = '';
       selectedStudentId = null;
       renderFeeSearch();
@@ -1333,6 +1972,1244 @@
       renderEditFormCard();
       updateUndoButton();
     }
+  }
+
+  // Progress Page Functions
+  function toggleProgressSection(section) {
+    if (section === 'overall') {
+      showOverallSection = !showOverallSection;
+      const container = document.getElementById('overallProgressBooksContainer');
+      const btn = document.getElementById('toggleOverallBtn');
+      container.classList.toggle('hidden', !showOverallSection);
+      btn.textContent = showOverallSection ? 'Hide' : 'Show';
+    } else if (section === 'weekly') {
+      showWeeklySection = !showWeeklySection;
+      const container = document.getElementById('weeklyProgressDisplay');
+      const btn = document.getElementById('toggleWeeklyBtn');
+      container.classList.toggle('hidden', !showWeeklySection);
+      btn.textContent = showWeeklySection ? 'Hide' : 'Show';
+    }
+  }
+
+  function toggleBookVisibility(bookKey) {
+    if (hiddenBookKeys.has(bookKey)) {
+      hiddenBookKeys.delete(bookKey);
+    } else {
+      hiddenBookKeys.add(bookKey);
+    }
+    renderProgressPage();
+  }
+
+  function onProgressSearchInput() {
+    const q = document.getElementById('progressSearch').value.trim();
+    if (!q) {
+      progressSelectedStudentId = null;
+      renderProgressPage();
+    }
+    renderProgressSearch();
+  }
+
+  function renderProgressSearch() {
+    const q = document.getElementById('progressSearch').value.trim().toLowerCase();
+    const container = document.getElementById('progressSearchResults');
+    container.innerHTML = '';
+
+    if (!q) {
+      container.classList.add('hidden');
+      return;
+    }
+
+    container.classList.remove('hidden');
+    const matches = [...db.students]
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .filter(s => s.name.toLowerCase().includes(q));
+
+    if (!matches.length) {
+      container.innerHTML = `<div style="padding:9px 12px; font-size:12px; color:var(--muted);">No matching students found.</div>`;
+      return;
+    }
+
+    matches.forEach(s => {
+      const item = document.createElement('div');
+      item.className = 'dropdown-item';
+      item.onclick = () => {
+        progressSelectedStudentId = s.id;
+        document.getElementById('progressSearch').value = s.name;
+        container.classList.add('hidden');
+        renderProgressPage();
+      };
+      item.innerHTML = `
+        <span>${escapeHtml(s.name)} ${s.active ? '' : '<small style="color:#94a3b8">(Deactivated)</small>'}</span>
+        <span style="font-size:11px; color:var(--primary); font-weight:700;">View Progress ›</span>
+      `;
+      container.appendChild(item);
+    });
+  }
+
+  function renderProgressPage() {
+    const viewEl = document.getElementById('progressStudentView');
+    const promptEl = document.getElementById('progressEmptyPrompt');
+    const booksContainer = document.getElementById('overallProgressBooksContainer');
+    const weeklyContainer = document.getElementById('weeklyProgressDisplay');
+    const nameEl = document.getElementById('progressSelectedStudentName');
+    const exportBtn = document.getElementById('exportProgressBtn');
+
+    const student = db.students.find(s => s.id === progressSelectedStudentId);
+    if (exportBtn) exportBtn.disabled = !student;
+    if (!student) {
+      viewEl.classList.add('hidden');
+      promptEl.classList.remove('hidden');
+      booksContainer.innerHTML = '';
+      weeklyContainer.innerHTML = '';
+      return;
+    }
+
+    promptEl.classList.add('hidden');
+    viewEl.classList.remove('hidden');
+    nameEl.textContent = student.name;
+
+    booksContainer.classList.toggle('hidden', !showOverallSection);
+    document.getElementById('toggleOverallBtn').textContent = showOverallSection ? 'Hide' : 'Show';
+
+    weeklyContainer.classList.toggle('hidden', !showWeeklySection);
+    document.getElementById('toggleWeeklyBtn').textContent = showWeeklySection ? 'Hide' : 'Show';
+
+    const prog = normalizeProgress(student.progress);
+
+    // 1. Render Overall Progress (Show/Hide ahead of each Book name, bulbs on RIGHT side)
+    booksContainer.innerHTML = '';
+    prog.books.forEach((book, idx) => {
+      const bookKey = String(book.id || book.title || idx);
+      const isBookHidden = hiddenBookKeys.has(bookKey);
+
+      const bookCard = document.createElement('div');
+      bookCard.className = 'progress-book-block';
+
+      const bookHeader = document.createElement('div');
+      bookHeader.className = 'progress-book-header';
+
+      const titleWrap = document.createElement('div');
+      titleWrap.className = 'progress-book-title-wrap';
+
+      const bookTopics = Array.isArray(book.topics) ? book.topics : [];
+      const bookIsDone = bookTopics.length > 0 && bookTopics.every(topic => topic.status === 'Done');
+      const bookTitle = document.createElement('div');
+      bookTitle.className = 'progress-book-title';
+      bookTitle.textContent = book.title;
+      titleWrap.appendChild(bookTitle);
+
+      if (bookIsDone) {
+        const doneLabel = document.createElement('span');
+        doneLabel.className = 'progress-book-done';
+        doneLabel.textContent = 'Done';
+        doneLabel.setAttribute('aria-label', 'All topics complete');
+        titleWrap.appendChild(doneLabel);
+      }
+
+      const bookToggleBtn = document.createElement('button');
+      bookToggleBtn.type = 'button';
+      bookToggleBtn.className = 'btn-toggle-book';
+      bookToggleBtn.textContent = isBookHidden ? 'Show' : 'Hide';
+      bookToggleBtn.onclick = () => toggleBookVisibility(bookKey);
+
+      bookHeader.appendChild(titleWrap);
+      bookHeader.appendChild(bookToggleBtn);
+      bookCard.appendChild(bookHeader);
+
+      const topicList = document.createElement('div');
+      topicList.className = `progress-topic-list ${isBookHidden ? 'hidden' : ''}`;
+
+      (book.topics || []).forEach(topic => {
+        const row = document.createElement('div');
+        row.className = 'progress-topic-row';
+
+        const labelWrap = document.createElement('span');
+        labelWrap.className = 'progress-topic-label';
+        labelWrap.appendChild(document.createTextNode(topic.name));
+
+        const trimmedSub = String(topic.subTopic || '').trim();
+        if (topic.status === 'Running' && trimmedSub) {
+          const subSpan = document.createElement('span');
+          subSpan.className = 'subtopic-bracket';
+          subSpan.textContent = ` (${trimmedSub})`;
+          labelWrap.appendChild(subSpan);
+        }
+
+        const light = document.createElement('span');
+        light.className = 'status-light';
+        if (topic.status === 'Done') {
+          light.classList.add('done');
+        } else if (topic.status === 'Running') {
+          light.classList.add('running');
+        }
+
+        row.appendChild(labelWrap);
+        row.appendChild(light);
+        topicList.appendChild(row);
+      });
+
+      bookCard.appendChild(topicList);
+      booksContainer.appendChild(bookCard);
+    });
+
+    // 2. Render Weekly Progress (Latest week at top, up to 8 weeks visible, >56 days excluded)
+    weeklyContainer.innerHTML = '';
+    const allWeeks = Array.isArray(prog.weeklyProgress && prog.weeklyProgress.weeks)
+      ? pruneExpiredWeeks(prog.weeklyProgress.weeks)
+      : [];
+
+    allWeeks.sort((a, b) => {
+      const cmpTo = String(b.toDate || '').localeCompare(String(a.toDate || ''));
+      if (cmpTo !== 0) return cmpTo;
+      return String(b.fromDate || '').localeCompare(String(a.fromDate || ''));
+    });
+
+    const visibleWeeks = allWeeks.slice(0, 8);
+
+    if (!visibleWeeks.length) {
+      const emptyWeek = document.createElement('div');
+      emptyWeek.style.cssText = 'font-size:12px; color:var(--muted); padding:4px 2px;';
+      emptyWeek.textContent = 'No weekly progress recorded yet.';
+      weeklyContainer.appendChild(emptyWeek);
+    } else {
+      visibleWeeks.forEach(week => {
+        const weekCard = document.createElement('div');
+        weekCard.className = 'progress-book-block';
+
+        const weekTitle = document.createElement('div');
+        weekTitle.className = 'progress-book-title';
+        weekTitle.textContent = formatWeekLabel(week.fromDate, week.toDate);
+        weekCard.appendChild(weekTitle);
+
+        const topicList = document.createElement('div');
+        topicList.className = 'progress-topic-list';
+
+        (week.topics || []).forEach(wt => {
+          const row = document.createElement('div');
+          row.className = 'progress-topic-row';
+
+          const labelSpan = document.createElement('span');
+          labelSpan.className = 'progress-topic-label';
+          labelSpan.textContent = wt.name;
+
+          const markSpan = document.createElement('span');
+          if (wt.status === 'Not Done') {
+            markSpan.className = 'weekly-mark-notdone';
+            markSpan.textContent = '✖';
+            markSpan.title = 'Not Done';
+          } else if (wt.status === 'Done') {
+            markSpan.className = 'weekly-mark-done';
+            markSpan.textContent = '✔';
+            markSpan.title = 'Done';
+          } else {
+            markSpan.style.cssText = 'color:var(--muted); font-size:11px;';
+            markSpan.textContent = '—';
+          }
+
+          row.appendChild(labelSpan);
+          row.appendChild(markSpan);
+          topicList.appendChild(row);
+        });
+
+        weekCard.appendChild(topicList);
+        weeklyContainer.appendChild(weekCard);
+      });
+    }
+  }
+
+  function escapeXmlText(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
+  }
+
+  function wrapProgressReportText(value, maxChars) {
+    const text = String(value == null ? '' : value).replace(/\s+/g, ' ').trim();
+    if (!text) return [''];
+    const words = text.split(' ');
+    const lines = [];
+    let line = '';
+    words.forEach(word => {
+      if (word.length > maxChars) {
+        if (line) {
+          lines.push(line);
+          line = '';
+        }
+        for (let i = 0; i < word.length; i += maxChars) {
+          const part = word.slice(i, i + maxChars);
+          if (part.length === maxChars) lines.push(part);
+          else line = part;
+        }
+        return;
+      }
+      const candidate = line ? `${line} ${word}` : word;
+      if (candidate.length > maxChars && line) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = candidate;
+      }
+    });
+    if (line) lines.push(line);
+    return lines.length ? lines : [''];
+  }
+
+  function buildProgressReportSvg(student) {
+    // Re-create the Progress tab's layout and styling, omitting search,
+    // hide/show controls, export controls, and the fixed bottom navigation.
+    const width = 480;
+    const headerHeight = 66;
+    const cardX = 12;
+    const cardY = headerHeight + 12;
+    const cardWidth = 456;
+    const innerX = 26;
+    const innerRight = 454;
+    const innerWidth = innerRight - innerX;
+    const elements = [];
+    const fontFamily = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+
+    const rectMarkup = (x, top, w, h, fill, stroke = 'none', radius = 0) =>
+      `<rect x="${x}" y="${top}" width="${w}" height="${h}" rx="${radius}" fill="${escapeXmlText(fill)}" stroke="${escapeXmlText(stroke)}"/>`;
+    const rect = (x, top, w, h, fill, stroke = 'none', radius = 0) => {
+      elements.push(rectMarkup(x, top, w, h, fill, stroke, radius));
+    };
+    const line = (x1, y1, x2, y2, color = '#e2e8f0', strokeWidth = 1) => {
+      elements.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${escapeXmlText(color)}" stroke-width="${strokeWidth}"/>`);
+    };
+    const text = (x, baseline, value, options = {}) => {
+      const size = options.size || 14;
+      const weight = options.weight || 400;
+      const fill = options.fill || '#0f172a';
+      const anchor = options.anchor || 'start';
+      const style = options.style ? ` font-style="${escapeXmlText(options.style)}"` : '';
+      const family = options.fontFamily || fontFamily;
+      const letterSpacing = options.letterSpacing ? ` letter-spacing="${options.letterSpacing}"` : '';
+      elements.push(`<text x="${x}" y="${baseline}" fill="${escapeXmlText(fill)}" font-family="${escapeXmlText(family)}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}"${style}${letterSpacing}>${escapeXmlText(value)}</text>`);
+    };
+    const circle = (cx, cy, radius, fill, stroke = 'none', strokeWidth = 1, opacity = 1) => {
+      elements.push(`<circle cx="${cx}" cy="${cy}" r="${radius}" fill="${escapeXmlText(fill)}" stroke="${escapeXmlText(stroke)}" stroke-width="${strokeWidth}" opacity="${opacity}"/>`);
+    };
+
+    // Page heading and report date.
+    rect(0, 0, width, headerHeight, '#1a73e8');
+    text(16, 27, 'Weekly Progress Report', { size: 18, weight: 700, fill: '#ffffff' });
+    const reportDate = new Intl.DateTimeFormat('en-IN', {
+      day: 'numeric', month: 'short', year: 'numeric'
+    }).format(new Date());
+    text(16, 49, reportDate, { size: 12, weight: 500, fill: '#dbeafe' });
+    rect(0, headerHeight, width, 2, '#d9e0e8');
+
+    const cardElementsStart = elements.length;
+    let cursorY = cardY + 18; // card padding plus the Progress view's top margin
+    const studentNameLines = wrapProgressReportText(student.name, 38);
+    const studentNameLineHeight = 25;
+    studentNameLines.forEach((part, index) => {
+      text(innerX, cursorY + 20 + index * studentNameLineHeight, part, { size: 20, weight: 800, fill: '#1557b0' });
+    });
+    cursorY += studentNameLines.length * studentNameLineHeight + 8;
+
+    const addSectionHeading = (label, top) => {
+      text(innerX, top + 15, label, { size: 15, weight: 800, fill: '#0f172a' });
+      line(innerX, top + 23, innerRight, top + 23, '#e2e8f0', 1);
+      return top + 24;
+    };
+    const rowHeightFor = lines => Math.max(20, Math.ceil(lines.length * 16 + 4));
+
+    function addBookCard(book, top, bookIndex) {
+      const topics = Array.isArray(book.topics) ? book.topics : [];
+      const bookIsDone = topics.length > 0 && topics.every(topic => topic.status === 'Done');
+      const bookKey = String(book.id || book.title || bookIndex);
+      const bookIsHidden = hiddenBookKeys.has(bookKey);
+      const visibleTopics = bookIsHidden ? [] : topics;
+      const titleLines = wrapProgressReportText(book.title || '', bookIsDone ? 43 : 54);
+      const titleHeight = Math.max(17, titleLines.length * 17);
+      const rows = visibleTopics.map(topic => {
+        const subtopic = topic.status === 'Running' ? String(topic.subTopic || '').trim() : '';
+        const label = `${String(topic.name || '')}${subtopic ? ` (${subtopic})` : ''}`;
+        const lines = wrapProgressReportText(label, 56);
+        return { lines, height: rowHeightFor(lines), status: topic.status || '' };
+      });
+      const rowsHeight = rows.reduce((total, row) => total + row.height, 0) + Math.max(0, rows.length - 1) * 2;
+      const blockHeight = 2 + 16 + titleHeight + 4 + rowsHeight;
+      const blockX = innerX;
+      const blockWidth = innerWidth;
+      rect(blockX, top, blockWidth, blockHeight, '#f8fafc', '#e2e8f0', 9);
+
+      const titleX = blockX + 12;
+      titleLines.forEach((part, index) => {
+        text(titleX, top + 22 + index * 17, part, { size: 13.5, weight: 700, fill: '#1557b0' });
+      });
+      if (bookIsDone) {
+        const approximateTitleWidth = Math.min(Array.from(titleLines[0] || '').length * 7.1, blockWidth - 74);
+        const badgeX = titleX + approximateTitleWidth + 6;
+        rect(badgeX, top + 10, 40, 17, '#f0fdf4', '#22c55e', 4);
+        text(badgeX + 20, top + 22, 'Done', { size: 11, weight: 800, fill: '#15803d', anchor: 'middle' });
+      }
+
+      let rowY = top + 9 + titleHeight + 4;
+      rows.forEach((row, rowIndex) => {
+        row.lines.forEach((part, lineIndex) => {
+          text(blockX + 12, rowY + 14 + lineIndex * 16, part, { size: 13, fill: '#0f172a' });
+        });
+        const cx = blockX + blockWidth - 18;
+        const cy = rowY + row.height / 2;
+        if (row.status === 'Done') {
+          circle(cx, cy, 8, '#22c55e', 'none', 0, 0.2);
+          circle(cx, cy, 5.5, '#22c55e', '#15803d', 1);
+        } else if (row.status === 'Running') {
+          circle(cx, cy, 8, '#facc15', 'none', 0, 0.2);
+          circle(cx, cy, 5.5, '#facc15', '#ca8a04', 1);
+        } else {
+          circle(cx, cy, 5.5, '#cbd5e1', '#94a3b8', 1);
+        }
+        rowY += row.height + (rowIndex < rows.length - 1 ? 2 : 0);
+      });
+      return top + blockHeight;
+    }
+
+    const progress = normalizeProgress(student.progress);
+    cursorY = addSectionHeading('Overall Progress', cursorY) + 8;
+    if (showOverallSection && progress.books.length) {
+      progress.books.forEach((book, index) => {
+        cursorY = addBookCard(book, cursorY, index);
+        if (index < progress.books.length - 1) cursorY += 7;
+      });
+    }
+
+    // The page retains section headings when collapsed; hidden section contents stay omitted.
+    cursorY += 8 + 10;
+    cursorY = addSectionHeading('Weekly Progress', cursorY) + 8;
+    if (showWeeklySection) {
+      const weeks = pruneExpiredWeeks(
+        Array.isArray(progress.weeklyProgress && progress.weeklyProgress.weeks)
+          ? progress.weeklyProgress.weeks.slice()
+          : []
+      ).sort((a, b) => String(b.toDate || '').localeCompare(String(a.toDate || '')) ||
+        String(b.fromDate || '').localeCompare(String(a.fromDate || ''))).slice(0, 8);
+
+      if (!weeks.length) {
+        text(innerX + 2, cursorY + 14, 'No weekly progress recorded yet.', { size: 12, fill: '#64748b' });
+        cursorY += 22;
+      } else {
+        weeks.forEach((week, weekIndex) => {
+          const topics = Array.isArray(week.topics) ? week.topics : [];
+          const weekSuffix = weekIndex === 0 ? ' · Upcoming Week'
+            : weekIndex === 1 ? ' · Current Week'
+            : weekIndex === 2 ? ' · Previous Week'
+            : '';
+          const weekName = `${formatWeekLabel(week.fromDate, week.toDate)}${weekSuffix}`;
+          const titleLines = wrapProgressReportText(weekName, 54);
+          const titleHeight = Math.max(17, titleLines.length * 17);
+          const rows = topics.map(topic => {
+            const lines = wrapProgressReportText(topic.name || '', 56);
+            return { lines, height: rowHeightFor(lines), status: topic.status || '' };
+          });
+          const rowsHeight = rows.reduce((total, row) => total + row.height, 0) + Math.max(0, rows.length - 1) * 2;
+          const blockHeight = 2 + 16 + titleHeight + 4 + rowsHeight;
+          const blockX = innerX;
+          const blockWidth = innerWidth;
+          rect(blockX, cursorY, blockWidth, blockHeight, '#f8fafc', '#e2e8f0', 9);
+          titleLines.forEach((part, index) => {
+            text(blockX + 12, cursorY + 22 + index * 17, part, { size: 13.5, weight: 700, fill: '#1557b0' });
+          });
+          let rowY = cursorY + 9 + titleHeight + 4;
+          rows.forEach((row, rowIndex) => {
+            row.lines.forEach((part, lineIndex) => {
+              text(blockX + 12, rowY + 14 + lineIndex * 16, part, { size: 13, fill: '#0f172a' });
+            });
+            const mark = row.status === 'Done' ? '✔' : row.status === 'Not Done' ? '✖' : '—';
+            const markColor = row.status === 'Done' ? '#16a34a' : row.status === 'Not Done' ? '#dc2626' : '#64748b';
+            text(blockX + blockWidth - 12, rowY + 15, mark, { size: 14, weight: 800, fill: markColor, anchor: 'end' });
+            rowY += row.height + (rowIndex < rows.length - 1 ? 2 : 0);
+          });
+          cursorY += blockHeight + (weekIndex < weeks.length - 1 ? 7 : 0);
+        });
+      }
+    }
+
+    const cardElements = elements.splice(cardElementsStart);
+    const cardHeight = cursorY + 14 - cardY;
+    const cardBottom = cardY + cardHeight;
+    elements.push(rectMarkup(cardX, cardY, cardWidth, cardHeight, '#ffffff', '#e2e8f0', 12));
+    cardElements.forEach(markup => elements.push(markup));
+
+    const academyFooterY = cardBottom + 30;
+    text(width / 2, academyFooterY, 'MAHARATHI CHESS ACADEMY', {
+      size: 14, weight: 800, fill: '#0f172a', anchor: 'middle', letterSpacing: 1
+    });
+    const height = Math.ceil(academyFooterY + 18);
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect x="0" y="0" width="${width}" height="${height}" fill="#f1f5f9"/>${elements.join('')}</svg>`;
+  }
+
+  function exportProgressReportPng() {
+    const student = db.students.find(s => s.id === progressSelectedStudentId);
+    if (!student) {
+      showToast('Search and select a student first');
+      return;
+    }
+
+    const svgBlob = new Blob([buildProgressReportSvg(student)], { type: 'image/svg+xml;charset=utf-8' });
+    const svgUrl = URL.createObjectURL(svgBlob);
+    const image = new Image();
+    image.onload = () => {
+      try {
+        const scale = 2;
+        const canvas = document.createElement('canvas');
+        canvas.width = image.naturalWidth * scale;
+        canvas.height = image.naturalHeight * scale;
+        const context = canvas.getContext('2d');
+        if (!context) throw new Error('Canvas is not available');
+        context.fillStyle = '#f1f5f9';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+        const studentSlug = String(student.name || 'student')
+          .normalize('NFKD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9]+/gi, '-')
+          .replace(/^-+|-+$/g, '')
+          .toLowerCase() || 'student';
+        const now = new Date();
+        const dateStamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        const filename = `${studentSlug}-progress-report-${dateStamp}.png`;
+        const download = href => {
+          const anchor = document.createElement('a');
+          anchor.href = href;
+          anchor.download = filename;
+          document.body.appendChild(anchor);
+          anchor.click();
+          anchor.remove();
+        };
+
+        if (typeof canvas.toBlob === 'function') {
+          canvas.toBlob(pngBlob => {
+            URL.revokeObjectURL(svgUrl);
+            if (!pngBlob) {
+              try {
+                download(canvas.toDataURL('image/png'));
+                showToast('Progress report downloaded as PNG');
+              } catch (err) {
+                showToast('Unable to export PNG in this browser');
+              }
+              return;
+            }
+            const pngUrl = URL.createObjectURL(pngBlob);
+            download(pngUrl);
+            setTimeout(() => URL.revokeObjectURL(pngUrl), 1500);
+            showToast('Progress report downloaded as PNG');
+          }, 'image/png');
+        } else {
+          URL.revokeObjectURL(svgUrl);
+          download(canvas.toDataURL('image/png'));
+          showToast('Progress report downloaded as PNG');
+        }
+      } catch (err) {
+        URL.revokeObjectURL(svgUrl);
+        console.error('PNG export failed:', err);
+        showToast('Unable to export PNG in this browser');
+      }
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(svgUrl);
+      showToast('Unable to create the progress report image');
+    };
+    image.src = svgUrl;
+  }
+
+  function createMinusCircleButton(onClick, title, small = false) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `btn-minus-circle${small ? ' small' : ''}`;
+    button.textContent = '−';
+    button.title = title || 'Remove';
+    button.setAttribute('aria-label', title || 'Remove');
+    button.onclick = onClick;
+    return button;
+  }
+
+  function cancelPendingNewBook() {
+    if (!pendingNewBook) return;
+    const title = pendingNewBook.title;
+    pendingNewBook = null;
+    renderProgressModalBooks();
+    showToast(`Removed unsaved book: ${title}`);
+  }
+
+  function removeCustomBookAt(index) {
+    const book = draftProgressBooks[index];
+    if (!book || !book.isCustom) return;
+    draftProgressBooks.splice(index, 1);
+    renderProgressModalBooks();
+    showToast(`Removed book: ${book.title}`);
+  }
+
+  function removeLastAddedBook() {
+    const inputWrap = document.getElementById('newBookInputWrap');
+    const bookInput = document.getElementById('newBookNameInput');
+    if (inputWrap && !inputWrap.classList.contains('hidden')) {
+      inputWrap.classList.add('hidden');
+      if (bookInput) bookInput.value = '';
+      showToast('Book entry cancelled');
+      return;
+    }
+    if (pendingNewBook) {
+      cancelPendingNewBook();
+      return;
+    }
+    for (let i = draftProgressBooks.length - 1; i >= 0; i--) {
+      if (draftProgressBooks[i].isCustom) {
+        removeCustomBookAt(i);
+        return;
+      }
+    }
+    showToast('There is no custom book to remove');
+  }
+
+  function removeCustomTopicAt(bookIndex, topicIndex) {
+    const book = draftProgressBooks[bookIndex];
+    if (!book || !book.isCustom || !Array.isArray(book.topics) || !book.topics[topicIndex]) return;
+    const topic = book.topics.splice(topicIndex, 1)[0];
+    renderProgressModalBooks();
+    showToast(`Removed topic: ${topic.name}`);
+  }
+
+  function removePendingTopicAt(topicIndex) {
+    if (!pendingNewBook || !pendingNewBook.topics[topicIndex]) return;
+    const topic = pendingNewBook.topics.splice(topicIndex, 1)[0];
+    renderProgressModalBooks();
+    showToast(`Removed topic: ${topic.name}`);
+  }
+
+  function removeLastPendingTopic() {
+    if (!pendingNewBook) return;
+    if (String(pendingNewBook.newTopicText || '').trim()) {
+      pendingNewBook.newTopicText = '';
+      renderProgressModalBooks();
+      showToast('Cleared topic entry');
+      return;
+    }
+    if (pendingNewBook.topics.length) {
+      pendingNewBook.topics.pop();
+      renderProgressModalBooks();
+      showToast('Removed the last topic');
+      return;
+    }
+    showToast('There is no topic to remove');
+  }
+
+  // Progress Modal Functions in Settings Page
+  function openProgressModal() {
+    const student = db.students.find(s => s.id === editSelectedStudentId);
+    if (!student) return;
+
+    const norm = normalizeProgress(student.progress);
+    draftProgressBooks = JSON.parse(JSON.stringify(norm.books));
+    pendingNewBook = null;
+
+    // Initialize Weekly Progress draft state (pruning any week older than 56 days)
+    draftWeeklyCycle = norm.weeklyProgress.weekCycle || '';
+    draftWeeks = pruneExpiredWeeks(JSON.parse(JSON.stringify(norm.weeklyProgress.weeks || [])));
+    activeEditingWeekId = null;
+    activeWeekFromDate = '';
+    activeWeekToDate = '';
+    activeWeekTopics = [];
+
+    document.getElementById('progressModalStudentSub').textContent = `Student: ${student.name}`;
+    document.getElementById('newBookInputWrap').classList.add('hidden');
+    document.getElementById('newBookNameInput').value = '';
+
+    document.getElementById('weekCycleSelect').value = draftWeeklyCycle;
+    document.getElementById('weeklyFromDate').value = '';
+    document.getElementById('weeklyToDate').value = '';
+
+    renderProgressModalBooks();
+    renderWeeklyEditorUI();
+    document.getElementById('progressModal').classList.add('open');
+  }
+
+  function renderProgressModalBooks() {
+    const container = document.getElementById('progressModalBooksList');
+    container.innerHTML = '';
+
+    draftProgressBooks.forEach((book, bIdx) => {
+      const card = document.createElement('div');
+      card.className = 'modal-book-card';
+
+      const headerRow = document.createElement('div');
+      headerRow.className = 'modal-book-header-row';
+      const hdr = document.createElement('div');
+      hdr.className = 'modal-book-header';
+      hdr.textContent = book.title;
+      headerRow.appendChild(hdr);
+      if (book.isCustom) {
+        headerRow.appendChild(createMinusCircleButton(() => removeCustomBookAt(bIdx), `Remove book ${book.title}`, true));
+      }
+      card.appendChild(headerRow);
+
+      (book.topics || []).forEach((topic, tIdx) => {
+        const item = document.createElement('div');
+        item.className = 'modal-topic-item';
+
+        const topRow = document.createElement('div');
+        topRow.className = 'modal-topic-top';
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'modal-topic-name';
+        nameSpan.textContent = topic.name;
+
+        const select = document.createElement('select');
+        select.className = 'modal-topic-select';
+        select.innerHTML = `
+          <option value="" ${topic.status === '' ? 'selected' : ''}>— Select —</option>
+          <option value="Done" ${topic.status === 'Done' ? 'selected' : ''}>Done</option>
+          <option value="Running" ${topic.status === 'Running' ? 'selected' : ''}>Running</option>
+        `;
+        select.onchange = (e) => {
+          const val = e.target.value;
+          draftProgressBooks[bIdx].topics[tIdx].status = val;
+          if (val !== 'Running') {
+            draftProgressBooks[bIdx].topics[tIdx].subTopic = '';
+          }
+          renderProgressModalBooks();
+        };
+
+        topRow.appendChild(nameSpan);
+        topRow.appendChild(select);
+        if (book.isCustom) {
+          topRow.appendChild(createMinusCircleButton(() => removeCustomTopicAt(bIdx, tIdx), `Remove topic ${topic.name}`, true));
+        }
+        item.appendChild(topRow);
+
+        if (topic.status === 'Running') {
+          const subInput = document.createElement('input');
+          subInput.type = 'text';
+          subInput.placeholder = 'Sub Topic';
+          subInput.value = topic.subTopic || '';
+          subInput.style.padding = '7px 9px';
+          subInput.style.fontSize = '13px';
+          subInput.oninput = (e) => {
+            draftProgressBooks[bIdx].topics[tIdx].subTopic = e.target.value;
+          };
+          item.appendChild(subInput);
+        }
+
+        card.appendChild(item);
+      });
+
+      container.appendChild(card);
+    });
+
+    if (pendingNewBook) {
+      const customCard = document.createElement('div');
+      customCard.className = 'modal-book-card';
+
+      const customHeaderRow = document.createElement('div');
+      customHeaderRow.className = 'modal-book-header-row';
+      const customHdr = document.createElement('div');
+      customHdr.className = 'modal-book-header';
+      customHdr.textContent = pendingNewBook.title;
+      customHeaderRow.appendChild(customHdr);
+      customHeaderRow.appendChild(createMinusCircleButton(() => cancelPendingNewBook(), `Remove new book ${pendingNewBook.title}`, true));
+      customCard.appendChild(customHeaderRow);
+
+      pendingNewBook.topics.forEach((topic, tIdx) => {
+        const item = document.createElement('div');
+        item.className = 'modal-topic-item';
+
+        const topRow = document.createElement('div');
+        topRow.className = 'modal-topic-top';
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'modal-topic-name';
+        nameSpan.textContent = topic.name;
+
+        const select = document.createElement('select');
+        select.className = 'modal-topic-select';
+        select.innerHTML = `
+          <option value="" ${topic.status === '' ? 'selected' : ''}>— Select —</option>
+          <option value="Done" ${topic.status === 'Done' ? 'selected' : ''}>Done</option>
+          <option value="Running" ${topic.status === 'Running' ? 'selected' : ''}>Running</option>
+        `;
+        select.onchange = (e) => {
+          const val = e.target.value;
+          pendingNewBook.topics[tIdx].status = val;
+          if (val !== 'Running') {
+            pendingNewBook.topics[tIdx].subTopic = '';
+          }
+          renderProgressModalBooks();
+        };
+
+        topRow.appendChild(nameSpan);
+        topRow.appendChild(select);
+        topRow.appendChild(createMinusCircleButton(() => removePendingTopicAt(tIdx), `Remove topic ${topic.name}`, true));
+        item.appendChild(topRow);
+
+        if (topic.status === 'Running') {
+          const subInput = document.createElement('input');
+          subInput.type = 'text';
+          subInput.placeholder = 'Sub Topic';
+          subInput.value = topic.subTopic || '';
+          subInput.style.padding = '7px 9px';
+          subInput.style.fontSize = '13px';
+          subInput.oninput = (e) => {
+            pendingNewBook.topics[tIdx].subTopic = e.target.value;
+          };
+          item.appendChild(subInput);
+        }
+
+        customCard.appendChild(item);
+      });
+
+      const addTopicWrap = document.createElement('div');
+      addTopicWrap.style.display = 'flex';
+      addTopicWrap.style.flexDirection = 'column';
+      addTopicWrap.style.gap = '6px';
+
+      if (pendingNewBook.showTopicInput) {
+        const row = document.createElement('div');
+        row.className = 'inline-add-row';
+
+        const tInput = document.createElement('input');
+        tInput.type = 'text';
+        tInput.placeholder = 'Topic';
+        tInput.value = pendingNewBook.newTopicText || '';
+        tInput.oninput = (e) => {
+          pendingNewBook.newTopicText = e.target.value;
+        };
+
+        const plusBtn = document.createElement('button');
+        plusBtn.type = 'button';
+        plusBtn.className = 'btn-plus-circle';
+        plusBtn.title = 'Add Topic';
+        plusBtn.textContent = '+';
+        plusBtn.onclick = () => addTopicToPendingBook();
+
+        const topicControls = document.createElement('div');
+        topicControls.className = 'progress-editor-button-pair';
+        topicControls.appendChild(plusBtn);
+        topicControls.appendChild(createMinusCircleButton(() => removeLastPendingTopic(), 'Remove the last topic or clear the topic entry'));
+
+        row.appendChild(tInput);
+        row.appendChild(topicControls);
+        addTopicWrap.appendChild(row);
+      } else {
+        const promptRow = document.createElement('div');
+        promptRow.className = 'inline-add-row';
+        promptRow.style.justifyContent = 'space-between';
+
+        const lbl = document.createElement('span');
+        lbl.style.fontSize = '12px';
+        lbl.style.fontWeight = '600';
+        lbl.style.color = 'var(--muted)';
+        lbl.textContent = 'Topic';
+
+        const plusBtn = document.createElement('button');
+        plusBtn.type = 'button';
+        plusBtn.className = 'btn-plus-circle';
+        plusBtn.title = 'Add Topic';
+        plusBtn.textContent = '+';
+        plusBtn.onclick = () => {
+          pendingNewBook.showTopicInput = true;
+          renderProgressModalBooks();
+        };
+
+        const topicControls = document.createElement('div');
+        topicControls.className = 'progress-editor-button-pair';
+        topicControls.appendChild(plusBtn);
+        topicControls.appendChild(createMinusCircleButton(() => removeLastPendingTopic(), 'Remove the last topic'));
+
+        promptRow.appendChild(lbl);
+        promptRow.appendChild(topicControls);
+        addTopicWrap.appendChild(promptRow);
+      }
+
+      customCard.appendChild(addTopicWrap);
+      container.appendChild(customCard);
+    }
+  }
+
+  function openNewBookInput() {
+    const wrap = document.getElementById('newBookInputWrap');
+    wrap.classList.remove('hidden');
+    setTimeout(() => document.getElementById('newBookNameInput').focus(), 40);
+  }
+
+  function confirmNewBookName() {
+    const inputEl = document.getElementById('newBookNameInput');
+    const title = inputEl.value.trim();
+    if (!title) {
+      showToast('Please enter a Book name');
+      return;
+    }
+
+    if (pendingNewBook && pendingNewBook.newTopicText && pendingNewBook.newTopicText.trim()) {
+      pendingNewBook.topics.push({
+        id: 'pt-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        name: pendingNewBook.newTopicText.trim(),
+        status: '',
+        subTopic: ''
+      });
+    }
+    if (pendingNewBook && pendingNewBook.topics.length > 0) {
+      draftProgressBooks.push({
+        id: pendingNewBook.id,
+        title: pendingNewBook.title,
+        isCustom: true,
+        topics: pendingNewBook.topics
+      });
+    }
+
+    pendingNewBook = {
+      id: 'book-custom-' + Date.now(),
+      title: title,
+      isCustom: true,
+      topics: [],
+      showTopicInput: true,
+      newTopicText: ''
+    };
+
+    inputEl.value = '';
+    document.getElementById('newBookInputWrap').classList.add('hidden');
+    renderProgressModalBooks();
+  }
+
+  function addTopicToPendingBook() {
+    if (!pendingNewBook) return;
+    const topicName = (pendingNewBook.newTopicText || '').trim();
+    if (!topicName) {
+      showToast('Enter a Topic first');
+      return;
+    }
+
+    pendingNewBook.topics.push({
+      id: 'pt-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      name: topicName,
+      status: '',
+      subTopic: ''
+    });
+    pendingNewBook.newTopicText = '';
+    pendingNewBook.showTopicInput = true;
+    renderProgressModalBooks();
+  }
+
+  // Weekly Progress Editor Helpers in Settings Modal
+  function commitActiveWeekToDraft() {
+    draftWeeks = pruneExpiredWeeks(draftWeeks);
+    if (!activeWeekFromDate || !activeWeekToDate) return;
+
+    const cleanTopics = activeWeekTopics
+      .filter(t => String(t.name || '').trim() !== '')
+      .map((t, idx) => ({
+        id: t.id || `wt-${Date.now()}-${idx}`,
+        name: String(t.name).trim(),
+        status: t.status === 'Done' || t.status === 'Not Done' ? t.status : ''
+      }));
+
+    const existingIdx = draftWeeks.findIndex(
+      w => (activeEditingWeekId && w.id === activeEditingWeekId) ||
+           (w.fromDate === activeWeekFromDate && w.toDate === activeWeekToDate)
+    );
+
+    if (cleanTopics.length === 0) {
+      if (existingIdx > -1) {
+        draftWeeks.splice(existingIdx, 1);
+      }
+      return;
+    }
+
+    const weekRecord = {
+      id: existingIdx > -1 ? draftWeeks[existingIdx].id : (activeEditingWeekId || `week-${Date.now()}`),
+      fromDate: activeWeekFromDate,
+      toDate: activeWeekToDate,
+      topics: cleanTopics
+    };
+
+    if (existingIdx > -1) {
+      draftWeeks[existingIdx] = weekRecord;
+    } else {
+      draftWeeks.push(weekRecord);
+    }
+    activeEditingWeekId = weekRecord.id;
+  }
+
+  function onWeekCycleChange() {
+    const val = document.getElementById('weekCycleSelect').value;
+    draftWeeklyCycle = val;
+
+    if (val && !activeWeekFromDate && !activeWeekToDate) {
+      const targetDow = DAY_NAME_TO_INDEX[val];
+      if (typeof targetDow === 'number') {
+        const d = new Date(todayObj);
+        const diff = (d.getDay() - targetDow + 7) % 7;
+        d.setDate(d.getDate() - diff);
+        const endD = new Date(d);
+        endD.setDate(d.getDate() + 7);
+        const isoFrom = formatISO(d);
+        const isoTo = formatISO(endD);
+        document.getElementById('weeklyFromDate').value = isoFrom;
+        document.getElementById('weeklyToDate').value = isoTo;
+        loadOrInitWeekRange(isoFrom, isoTo);
+        return;
+      }
+    }
+
+    renderWeeklyEditorUI();
+  }
+
+  function onWeeklyDateRangeChange() {
+    commitActiveWeekToDraft();
+    const fromVal = document.getElementById('weeklyFromDate').value;
+    const toVal = document.getElementById('weeklyToDate').value;
+
+    if (fromVal && !toVal) {
+      const d = new Date(fromVal + 'T00:00:00');
+      d.setDate(d.getDate() + 7);
+      const autoTo = formatISO(d);
+      document.getElementById('weeklyToDate').value = autoTo;
+      loadOrInitWeekRange(fromVal, autoTo);
+      return;
+    }
+
+    loadOrInitWeekRange(fromVal, toVal);
+  }
+
+  function loadOrInitWeekRange(fromVal, toVal) {
+    activeWeekFromDate = fromVal || '';
+    activeWeekToDate = toVal || '';
+
+    if (!activeWeekFromDate || !activeWeekToDate) {
+      activeEditingWeekId = null;
+      activeWeekTopics = [];
+      renderWeeklyEditorUI();
+      return;
+    }
+
+    const match = draftWeeks.find(w => w.fromDate === activeWeekFromDate && w.toDate === activeWeekToDate);
+    if (match) {
+      activeEditingWeekId = match.id;
+      activeWeekTopics = match.topics.length
+        ? JSON.parse(JSON.stringify(match.topics))
+        : [{ id: 'wt-' + Date.now(), name: '', status: '' }];
+    } else {
+      activeEditingWeekId = 'week-' + Date.now();
+      activeWeekTopics = [{ id: 'wt-' + Date.now(), name: '', status: '' }];
+    }
+
+    renderWeeklyEditorUI();
+  }
+
+  function startAnotherWeekEntry() {
+    commitActiveWeekToDraft();
+    activeEditingWeekId = null;
+    activeWeekFromDate = '';
+    activeWeekToDate = '';
+    activeWeekTopics = [];
+    document.getElementById('weeklyFromDate').value = '';
+    document.getElementById('weeklyToDate').value = '';
+    renderWeeklyEditorUI();
+  }
+
+  function addWeeklyTopicRow() {
+    activeWeekTopics.push({
+      id: 'wt-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      name: '',
+      status: ''
+    });
+    renderWeeklyEditorUI();
+  }
+
+  function removeWeeklyTopicRow(index) {
+    if (!activeWeekTopics[index]) return;
+    if (activeWeekTopics.length <= 1) {
+      activeWeekTopics[index] = {
+        id: 'wt-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        name: '',
+        status: ''
+      };
+    } else {
+      activeWeekTopics.splice(index, 1);
+    }
+    commitActiveWeekToDraft();
+    renderWeeklyEditorUI();
+  }
+
+  function removeActiveWeekEntry() {
+    if (!activeWeekFromDate || !activeWeekToDate) {
+      showToast('Select a week first');
+      return;
+    }
+    const weekIndex = draftWeeks.findIndex(week =>
+      (activeEditingWeekId && week.id === activeEditingWeekId) ||
+      (week.fromDate === activeWeekFromDate && week.toDate === activeWeekToDate)
+    );
+    if (weekIndex > -1) draftWeeks.splice(weekIndex, 1);
+    activeEditingWeekId = null;
+    activeWeekFromDate = '';
+    activeWeekToDate = '';
+    activeWeekTopics = [];
+    document.getElementById('weeklyFromDate').value = '';
+    document.getElementById('weeklyToDate').value = '';
+    renderWeeklyEditorUI();
+    showToast(weekIndex > -1 ? 'Weekly progress removed' : 'Week entry cleared');
+  }
+
+  function renderWeeklyEditorUI() {
+    draftWeeks = pruneExpiredWeeks(draftWeeks);
+
+    const dateSection = document.getElementById('weeklyDatePickerSection');
+    const topicsSection = document.getElementById('weeklyTopicsEntrySection');
+    const weekBadge = document.getElementById('weeklySelectedNameBadge');
+    const rowsContainer = document.getElementById('weeklyTopicsRowsContainer');
+
+    if (draftWeeklyCycle || (activeWeekFromDate && activeWeekToDate)) {
+      dateSection.classList.remove('hidden');
+    } else {
+      dateSection.classList.add('hidden');
+    }
+
+    if (activeWeekFromDate && activeWeekToDate) {
+      topicsSection.classList.remove('hidden');
+      weekBadge.textContent = formatWeekLabel(activeWeekFromDate, activeWeekToDate);
+
+      if (!activeWeekTopics.length) {
+        activeWeekTopics.push({ id: 'wt-' + Date.now(), name: '', status: '' });
+      }
+
+      rowsContainer.innerHTML = '';
+      activeWeekTopics.forEach((wt, idx) => {
+        const row = document.createElement('div');
+        row.className = 'weekly-editor-row';
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.placeholder = `Topic ${idx + 1}`;
+        input.value = wt.name || '';
+        input.oninput = (e) => {
+          activeWeekTopics[idx].name = e.target.value;
+          commitActiveWeekToDraft();
+          renderSavedWeeksChips();
+        };
+
+        const select = document.createElement('select');
+        select.innerHTML = `
+          <option value="" ${wt.status !== 'Done' && wt.status !== 'Not Done' ? 'selected' : ''}>— Select —</option>
+          <option value="Done" ${wt.status === 'Done' ? 'selected' : ''}>Done</option>
+          <option value="Not Done" ${wt.status === 'Not Done' ? 'selected' : ''}>Not Done</option>
+        `;
+        select.onchange = (e) => {
+          activeWeekTopics[idx].status = e.target.value;
+          commitActiveWeekToDraft();
+          renderSavedWeeksChips();
+        };
+
+        const plusBtn = document.createElement('button');
+        plusBtn.type = 'button';
+        plusBtn.className = 'btn-plus-circle';
+        plusBtn.style.width = '30px';
+        plusBtn.style.height = '30px';
+        plusBtn.style.fontSize = '16px';
+        plusBtn.title = 'Add another topic';
+        plusBtn.textContent = '+';
+        plusBtn.onclick = () => addWeeklyTopicRow();
+
+        const minusBtn = createMinusCircleButton(() => removeWeeklyTopicRow(idx), `Remove topic row ${idx + 1}`, true);
+
+        row.appendChild(input);
+        row.appendChild(select);
+        row.appendChild(plusBtn);
+        row.appendChild(minusBtn);
+        rowsContainer.appendChild(row);
+      });
+    } else {
+      topicsSection.classList.add('hidden');
+      rowsContainer.innerHTML = '';
+    }
+
+    renderSavedWeeksChips();
+  }
+
+  function renderSavedWeeksChips() {
+    const savedBox = document.getElementById('savedWeeksSummaryBox');
+    const savedList = document.getElementById('savedWeeksListContainer');
+
+    const sorted = pruneExpiredWeeks(draftWeeks).sort((a, b) =>
+      String(b.toDate || '').localeCompare(String(a.toDate || '')) ||
+      String(b.fromDate || '').localeCompare(String(a.fromDate || ''))
+    );
+
+    if (!sorted.length) {
+      savedBox.classList.add('hidden');
+      savedList.innerHTML = '';
+      return;
+    }
+
+    savedBox.classList.remove('hidden');
+    savedList.innerHTML = '';
+
+    sorted.forEach(w => {
+      const chip = document.createElement('div');
+      chip.className = 'saved-week-chip';
+      chip.onclick = () => {
+        commitActiveWeekToDraft();
+        document.getElementById('weeklyFromDate').value = w.fromDate;
+        document.getElementById('weeklyToDate').value = w.toDate;
+        loadOrInitWeekRange(w.fromDate, w.toDate);
+      };
+      chip.innerHTML = `
+        <strong style="color:var(--primary-dark);">${escapeHtml(formatWeekLabel(w.fromDate, w.toDate))}</strong>
+        <span style="color:var(--muted);">${w.topics.length} topic${w.topics.length === 1 ? '' : 's'}</span>
+      `;
+      savedList.appendChild(chip);
+    });
+  }
+
+  async function saveProgressFromModal() {
+    const student = db.students.find(s => s.id === editSelectedStudentId);
+    if (!student) return;
+
+    const finalBooks = JSON.parse(JSON.stringify(draftProgressBooks));
+
+    if (pendingNewBook) {
+      const pendingTyped = (pendingNewBook.newTopicText || '').trim();
+      if (pendingTyped) {
+        pendingNewBook.topics.push({
+          id: 'pt-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          name: pendingTyped,
+          status: '',
+          subTopic: ''
+        });
+      }
+      if (pendingNewBook.topics.length > 0) {
+        finalBooks.push({
+          id: pendingNewBook.id,
+          title: pendingNewBook.title,
+          isCustom: true,
+          topics: pendingNewBook.topics
+        });
+      }
+    }
+
+    commitActiveWeekToDraft();
+
+    recordUndoSnapshot(`Progress for ${student.name}`);
+
+    student.progress = normalizeProgress({
+      books: finalBooks,
+      weeklyProgress: {
+        weekCycle: draftWeeklyCycle,
+        weeks: pruneExpiredWeeks(draftWeeks)
+      }
+    });
+
+    await saveData();
+    closeModal('progressModal');
+    if (progressSelectedStudentId === student.id) {
+      renderProgressPage();
+    }
+    showToast(`Progress saved for ${student.name}`);
   }
 
   function buildAttendanceCountMap() {
@@ -1651,7 +3528,14 @@
     recordUndoSnapshot(`Add "${rawName}"`);
 
     const nextId = db.students.length ? Math.max(...db.students.map(s => s.id)) + 1 : 1;
-    const newStudent = { id: nextId, name: rawName, active: true, classesBought: 0, comment: "" };
+    const newStudent = {
+      id: nextId,
+      name: rawName,
+      active: true,
+      classesBought: 0,
+      comment: "",
+      progress: createDefaultProgress()
+    };
     db.students.push(newStudent);
     if (!editSelectedStudentId) editSelectedStudentId = newStudent.id;
     saveData();
@@ -1675,7 +3559,6 @@
     const container = document.getElementById('feeSearchResults');
     container.innerHTML = '';
 
-    // Requirement 2: Do NOT display student names in #feeSearchResults when search input is empty
     if (!q) {
       container.classList.add('hidden');
       return;
@@ -1949,8 +3832,6 @@
     });
   }
 
-  // Show every student who has a saved comment. Selecting a name opens
-  // that student's Settings form, where the full comment can be read or updated.
   function openStudentCommentsModal() {
     const studentsWithComments = db.students
       .filter(s => typeof s.comment === 'string' && s.comment.trim() !== '')
@@ -1992,7 +3873,7 @@
     document.getElementById('studentCommentsModal').classList.add('open');
   }
 
-  // Edit Page Functions
+  // Edit / Settings Page Functions
   function renderEditSearch() {
     const q = document.getElementById('editSearch').value.trim().toLowerCase();
     const container = document.getElementById('editSearchResults');
@@ -2069,6 +3950,9 @@
     renderEditSearch();
     renderEditFormCard();
     renderSelectedStudent();
+    if (progressSelectedStudentId === student.id) {
+      renderProgressPage();
+    }
     showToast('Student details saved');
   }
 
@@ -2111,75 +3995,17 @@
     if (selectedStudentId === deletedId) {
       selectedStudentId = null;
     }
+    if (progressSelectedStudentId === deletedId) {
+      progressSelectedStudentId = null;
+    }
     editSelectedStudentId = db.students[0]?.id || null;
 
     await saveData();
     renderEditSearch();
     renderEditFormCard();
     renderAttendance();
+    renderProgressPage();
     showToast(`"${deletedName}" deleted from database`);
-  }
-
-  // Excel (.CSV) Export (Includes Fee Payment Date in dd-mmm-yyyy, Payment Mode, and Student Comment)
-  function exportToExcelCSV() {
-    const counts = buildAttendanceCountMap();
-    const rows = [
-      [
-        "Student Name",
-        "Status",
-        "Comment",
-        "Total Paid Classes",
-        "Total Attended Classes",
-        "Class Balance (+Left / -Due)",
-        "Total Fee Paid (INR)",
-        "Last Fee Amount (INR)",
-        "Last Fee Payment Mode",
-        "Last Fee Payment Date",
-        "All Fee Payment Dates, Modes & Amounts"
-      ]
-    ];
-
-    const sorted = [...db.students].sort((a, b) => a.name.localeCompare(b.name));
-    sorted.forEach(s => {
-      const attended = counts[s.id] || 0;
-      const bal = (Number(s.classesBought) || 0) - attended;
-      const stuPayments = getStudentPaymentsSorted(s.id);
-
-      const paidAmt = stuPayments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
-      const lastP = stuPayments.length ? stuPayments[stuPayments.length - 1] : null;
-      const allDatesStr = stuPayments
-        .map(p => `${p.date ? formatDisplayDate(p.date) : 'N/A'} [${normalizePaymentMode(p.mode)}] (Rs.${p.amount})`)
-        .join(" | ");
-
-      rows.push([
-        s.name,
-        s.active ? "Active" : "Deactivated",
-        typeof s.comment === 'string' ? s.comment : "",
-        Number(s.classesBought) || 0,
-        attended,
-        bal,
-        paidAmt,
-        lastP ? Number(lastP.amount) || 0 : 0,
-        lastP ? normalizePaymentMode(lastP.mode) : "",
-        lastP && lastP.date ? formatDisplayDate(lastP.date) : "",
-        allDatesStr
-      ]);
-    });
-
-    const csvContent = rows
-      .map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(","))
-      .join("\n");
-
-    const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `Student_Fee_Record_${formatDisplayDate(todayStr)}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    showToast("Excel (.CSV) with fee dates & comments exported!");
   }
 
   // Backup & Restore
@@ -2216,8 +4042,10 @@
         });
         await writeFullStateToIDB(db);
         selectedStudentId = null;
+        progressSelectedStudentId = null;
         editSelectedStudentId = db.students[0]?.id || null;
         renderAttendance();
+        renderProgressPage();
         renderFeeSearch();
         renderSelectedStudent();
         renderCollection();
@@ -2244,6 +4072,6 @@
   // Start IndexedDB Storage
   initStorage();
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6b019ccad4f25a4',t:'MTc5NzQ0OTQwNw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6b019ccad4f25a4',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
