@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Attendance, Fee Record & Edit System (IndexedDB)</title>
+<title>Attendance, Fee Record & Settings System (IndexedDB)</title>
 <style>
   :root {
     --primary: #1a73e8;
@@ -775,7 +775,7 @@
     </button>
     <button class="nav-btn" id="navEdit" onclick="switchPage('edit')">
       <span class="nav-icon">🛠️</span>
-      <span>Edit</span>
+      <span>Settings</span>
     </button>
   </div>
 
@@ -1312,7 +1312,7 @@
     document.getElementById('navEdit').classList.toggle('active', isEdit);
 
     document.getElementById('headerTitle').textContent =
-      isAtt ? 'Attendance' : (isFee ? 'Fee Record' : 'Edit');
+      isAtt ? 'Attendance' : (isFee ? 'Fee Record' : 'Settings');
 
     if (isAtt) {
       renderAttendance();
@@ -1913,7 +1913,7 @@
       if (currentReportTab === 'inactive') {
         row.innerHTML = `
           <span>${escapeHtml(s.name)}</span>
-          <span style="font-size:11px; color:var(--muted);">Activate on Edit tab</span>
+          <span style="font-size:11px; color:var(--muted);">Activate on Settings tab</span>
         `;
       } else {
         const cls = bal < 0 ? 'badge-red' : 'badge-green';
@@ -1931,7 +1931,7 @@
   }
 
   // Show every student who has a saved comment. Selecting a name opens
-  // that student's Edit form, where the full comment can be read or updated.
+  // that student's Settings form, where the full comment can be read or updated.
   function openStudentCommentsModal() {
     const studentsWithComments = db.students
       .filter(s => typeof s.comment === 'string' && s.comment.trim() !== '')
