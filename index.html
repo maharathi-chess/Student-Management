@@ -844,6 +844,10 @@
         </div>
         <button class="btn-secondary" onclick="closeModal('calendarModal')">✕</button>
       </div>
+      <div class="last-fee-box" id="calLastFeeLabel">
+        <span>Last Fee: None recorded</span>
+        <span>Date: —</span>
+      </div>
       <div class="date-bar" style="padding:6px 8px;">
         <button class="date-nav-btn" onclick="shiftCalMonth(-1)">◀</button>
         <strong id="calMonthLabel" style="font-size:13px;">Dec-2026</strong>
@@ -1573,7 +1577,22 @@
 
     document.getElementById('calStudentName').textContent = student.name;
     document.getElementById('calSummaryText').textContent =
-      `Total classes attended: ${totalAttended} • ${unpaidCount > 0 ? unpaidCount + ' unpaid (last ' + unpaidCount + ' in red)' : bal + ' classes left'}`;
+      `Classes attended: ${totalAttended} • ${unpaidCount > 0 ? unpaidCount + ' unpaid (last ' + unpaidCount + ' in red)' : bal + ' classes left'}`;
+
+    const lastFee = getLastFeePayment(student.id);
+    const calLastFeeEl = document.getElementById('calLastFeeLabel');
+    if (lastFee) {
+      const modeLabel = normalizePaymentMode(lastFee.mode);
+      calLastFeeEl.innerHTML = `
+        <span>Last Fee: ₹${Number(lastFee.amount).toLocaleString('en-IN')} (${escapeHtml(modeLabel)})</span>
+        <span>Date: ${escapeHtml(formatDisplayDate(lastFee.date))}</span>
+      `;
+    } else {
+      calLastFeeEl.innerHTML = `
+        <span>Last Fee: None recorded</span>
+        <span>Date: —</span>
+      `;
+    }
 
     document.getElementById('calMonthLabel').textContent = `${MONTH_SHORT[calMonth]}-${calYear}`;
 
