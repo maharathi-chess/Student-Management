@@ -468,6 +468,12 @@
     font-weight: 800;
     border: 1px solid #86efac;
   }
+  .cal-day.unpaid-present {
+    background: var(--red-bg);
+    color: var(--red);
+    font-weight: 800;
+    border: 1px solid #fca5a5;
+  }
   .cal-day.empty { background: transparent; }
 
   /* 3-Tab Bottom Nav */
@@ -844,9 +850,15 @@
         <button class="date-nav-btn" onclick="shiftCalMonth(1)">▶</button>
       </div>
       <div class="cal-grid" id="calGrid"></div>
-      <div style="font-size:11px; color:var(--muted); display:flex; align-items:center; gap:6px;">
-        <span style="display:inline-block; width:12px; height:12px; border-radius:3px; background:var(--green-bg); border:1px solid #86efac;"></span>
-        <span>Highlighted green = Attended class on that date</span>
+      <div style="font-size:11px; color:var(--muted); display:flex; flex-direction:column; gap:5px;">
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span style="display:inline-block; width:12px; height:12px; border-radius:3px; background:var(--green-bg); border:1px solid #86efac;"></span>
+          <span>Highlighted green = Paid attended classes</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span style="display:inline-block; width:12px; height:12px; border-radius:3px; background:var(--red-bg); border:1px solid #fca5a5;"></span>
+          <span>Highlighted red = Most recent unpaid attended classes</span>
+        </div>
       </div>
     </div>
   </div>
@@ -1545,10 +1557,23 @@
     const student = db.students.find(s => s.id === calStudentId);
     if (!student) return;
 
-    const bal = getClassBalance(student);
+    const attendedDates = Object.keys(db.attendance || {})
+      .filter(dateStr => (db.attendance[dateStr] || []).includes(student.id))
+      .sort();
+
+    const totalAttended = attendedDates.length;
+    const bal = getClassBalance(student, totalAttended);
+    const unpaidCount = bal < 0 ? Math.min(Math.abs(bal), totalAttended) : 0;
+
+    const unpaidDates = unpaidCount > 0 ? attendedDates.slice(-unpaidCount) : [];
+    const paidDates = unpaidCount > 0 ? attendedDates.slice(0, -unpaidCount) : attendedDates;
+
+    const unpaidDatesSet = new Set(unpaidDates);
+    const paidDatesSet = new Set(paidDates);
+
     document.getElementById('calStudentName').textContent = student.name;
     document.getElementById('calSummaryText').textContent =
-      `Total classes attended: ${getTotalClassesAttended(student.id)} • Balance: ${bal < 0 ? Math.abs(bal) + ' due' : bal + ' left'}`;
+      `Total classes attended: ${totalAttended} • ${unpaidCount > 0 ? unpaidCount + ' unpaid (last ' + unpaidCount + ' in red)' : bal + ' classes left'}`;
 
     document.getElementById('calMonthLabel').textContent = `${MONTH_SHORT[calMonth]}-${calYear}`;
 
@@ -1573,10 +1598,15 @@
 
     for (let day = 1; day <= daysInMonth; day++) {
       const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-      const wasPresent = (db.attendance[dateStr] || []).includes(student.id);
+      let statusClass = '';
+      if (unpaidDatesSet.has(dateStr)) {
+        statusClass = 'unpaid-present';
+      } else if (paidDatesSet.has(dateStr)) {
+        statusClass = 'present';
+      }
 
       const cell = document.createElement('div');
-      cell.className = `cal-day ${wasPresent ? 'present' : ''}`;
+      cell.className = `cal-day ${statusClass}`;
       cell.textContent = day;
       grid.appendChild(cell);
     }
