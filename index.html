@@ -2261,7 +2261,7 @@
     // Re-create the Progress tab's layout and styling, omitting search,
     // hide/show controls, export controls, and the fixed bottom navigation.
     const width = 480;
-    const headerHeight = 66;
+    const headerHeight = 82;
     const cardX = 12;
     const cardY = headerHeight + 12;
     const cardWidth = 456;
@@ -2293,13 +2293,20 @@
       elements.push(`<circle cx="${cx}" cy="${cy}" r="${radius}" fill="${escapeXmlText(fill)}" stroke="${escapeXmlText(stroke)}" stroke-width="${strokeWidth}" opacity="${opacity}"/>`);
     };
 
-    // Page heading and report date.
+    const progress = normalizeProgress(student.progress);
+
+    // Page heading, report date, and the student's saved weekly cycle.
     rect(0, 0, width, headerHeight, '#1a73e8');
-    text(16, 27, 'Weekly Progress Report', { size: 18, weight: 700, fill: '#ffffff' });
+    text(16, 25, 'Weekly Progress Report', { size: 18, weight: 700, fill: '#ffffff' });
     const reportDate = new Intl.DateTimeFormat('en-IN', {
       day: 'numeric', month: 'short', year: 'numeric'
     }).format(new Date());
-    text(16, 49, reportDate, { size: 12, weight: 500, fill: '#dbeafe' });
+    text(16, 45, reportDate, { size: 12, weight: 500, fill: '#dbeafe' });
+    const weekCycle = String(progress.weeklyProgress.weekCycle || '').trim();
+    const weekCycleText = weekCycle
+      ? `Week Cycle : Every ${weekCycle}`
+      : 'Week Cycle : Not set';
+    text(16, 65, weekCycleText, { size: 12, weight: 600, fill: '#dbeafe' });
     rect(0, headerHeight, width, 2, '#d9e0e8');
 
     const cardElementsStart = elements.length;
@@ -2370,7 +2377,6 @@
       return top + blockHeight;
     }
 
-    const progress = normalizeProgress(student.progress);
     cursorY = addSectionHeading('Overall Progress', cursorY) + 8;
     if (showOverallSection && progress.books.length) {
       progress.books.forEach((book, index) => {
@@ -4072,6 +4078,6 @@
   // Start IndexedDB Storage
   initStorage();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6b019ccad4f25a4',t:'MTc5NzQ0OTQwNw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6b019ccad4f25a4',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
