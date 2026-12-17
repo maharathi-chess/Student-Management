@@ -267,6 +267,44 @@
   }
 
   .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .weekly-date-row { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: end; }
+  .weekly-date-row .field { min-width: 0; }
+  .weekly-date-with-stepper { display: flex; align-items: center; gap: 5px; }
+  .modal .weekly-date-with-stepper input[type="date"] {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    padding: 7px 3px 7px 6px;
+    font-size: 12px;
+  }
+  .modal .weekly-to-field input[type="date"] {
+    min-width: 0;
+    height: 42px;
+    padding: 7px 5px;
+    font-size: 12px;
+  }
+  .weekly-week-stepper { display: flex; flex: 0 0 30px; flex-direction: column; gap: 3px; }
+  .weekly-week-stepper button {
+    height: 25px;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    background: #eff6ff;
+    color: var(--primary-dark);
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .weekly-week-stepper button:hover, .weekly-week-stepper button:focus-visible {
+    background: #dbeafe;
+    outline-color: var(--primary);
+  }
+  @media (max-width: 420px) {
+    .weekly-date-row { grid-template-columns: minmax(0, 1fr); }
+    .modal .weekly-date-with-stepper input[type="date"],
+    .modal .weekly-to-field input[type="date"] { font-size: 14px; padding: 8px 10px; }
+  }
   .field label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 3px; }
   .field input,
   .field select,
@@ -1172,16 +1210,23 @@
           </div>
 
           <div id="weeklyDatePickerSection" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
-            <div class="input-row">
+            <div class="input-row weekly-date-row">
               <div class="field">
                 <label for="weeklyFromDate">From Date</label>
-                <input type="date" id="weeklyFromDate" onchange="onWeeklyDateRangeChange()" />
+                <div class="weekly-date-with-stepper">
+                  <input type="date" id="weeklyFromDate" onchange="onWeeklyDateRangeChange()" />
+                  <div class="weekly-week-stepper" role="group" aria-label="Shift both week dates">
+                    <button type="button" title="Next week (+7 days)" aria-label="Next week: move both dates forward seven days" onclick="shiftWeeklyDateRange(1)">▲</button>
+                    <button type="button" title="Previous week (−7 days)" aria-label="Previous week: move both dates back seven days" onclick="shiftWeeklyDateRange(-1)">▼</button>
+                  </div>
+                </div>
               </div>
-              <div class="field">
+              <div class="field weekly-to-field">
                 <label for="weeklyToDate">To Date</label>
                 <input type="date" id="weeklyToDate" onchange="onWeeklyDateRangeChange()" />
               </div>
             </div>
+            <div class="field-hint">▲ Next week · ▼ Previous week · You can edit either date</div>
           </div>
 
           <div id="weeklyTopicsEntrySection" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
@@ -1382,6 +1427,26 @@
   const formatWeekLabel = (fromDate, toDate) => {
     return `Week (${formatShortDayMonth(fromDate)} to ${formatShortDayMonth(toDate)})`;
   };
+
+  // Use calendar dates in local time, not UTC, so weekday cycles stay correct at midnight.
+  function weekCycleDefaultRange(dayName, now = new Date()) {
+    const dayIndex = DAY_NAME_TO_INDEX[dayName];
+    if (typeof dayIndex !== 'number') return null;
+    const from = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    from.setDate(from.getDate() - (from.getDay() - dayIndex + 7) % 7);
+    const to = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+    to.setDate(to.getDate() + 7);
+    return { from: formatISO(from), to: formatISO(to) };
+  }
+
+  function addDaysToCalendarDate(isoDate, days) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || ''));
+    if (!match) return '';
+    const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    if (formatISO(date) !== isoDate) return '';
+    date.setDate(date.getDate() + days);
+    return formatISO(date);
+  }
 
   const todayObj = new Date();
   const todayStr = formatISO(todayObj);
@@ -2632,7 +2697,12 @@
     document.getElementById('weeklyToDate').value = '';
 
     renderProgressModalBooks();
-    renderWeeklyEditorUI();
+    const defaultRange = weekCycleDefaultRange(draftWeeklyCycle);
+    if (defaultRange) {
+      selectWeeklyDateRange(defaultRange.from, defaultRange.to);
+    } else {
+      renderWeeklyEditorUI();
+    }
     document.getElementById('progressModal').classList.add('open');
   }
 
@@ -2914,9 +2984,10 @@
         status: t.status === 'Done' || t.status === 'Not Done' ? t.status : ''
       }));
 
+    // Dates identify the selected week; a coincidentally repeated generated ID must not
+    // overwrite a different week's topics when navigating quickly.
     const existingIdx = draftWeeks.findIndex(
-      w => (activeEditingWeekId && w.id === activeEditingWeekId) ||
-           (w.fromDate === activeWeekFromDate && w.toDate === activeWeekToDate)
+      w => w.fromDate === activeWeekFromDate && w.toDate === activeWeekToDate
     );
 
     if (cleanTopics.length === 0) {
@@ -2927,7 +2998,8 @@
     }
 
     const weekRecord = {
-      id: existingIdx > -1 ? draftWeeks[existingIdx].id : (activeEditingWeekId || `week-${Date.now()}`),
+      id: existingIdx > -1 ? draftWeeks[existingIdx].id :
+        (activeEditingWeekId || `week-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`),
       fromDate: activeWeekFromDate,
       toDate: activeWeekToDate,
       topics: cleanTopics
@@ -2941,44 +3013,51 @@
     activeEditingWeekId = weekRecord.id;
   }
 
+  function selectWeeklyDateRange(fromVal, toVal) {
+    document.getElementById('weeklyFromDate').value = fromVal;
+    document.getElementById('weeklyToDate').value = toVal;
+    loadOrInitWeekRange(fromVal, toVal);
+  }
+
   function onWeekCycleChange() {
-    const val = document.getElementById('weekCycleSelect').value;
-    draftWeeklyCycle = val;
-
-    if (val && !activeWeekFromDate && !activeWeekToDate) {
-      const targetDow = DAY_NAME_TO_INDEX[val];
-      if (typeof targetDow === 'number') {
-        const d = new Date(todayObj);
-        const diff = (d.getDay() - targetDow + 7) % 7;
-        d.setDate(d.getDate() - diff);
-        const endD = new Date(d);
-        endD.setDate(d.getDate() + 7);
-        const isoFrom = formatISO(d);
-        const isoTo = formatISO(endD);
-        document.getElementById('weeklyFromDate').value = isoFrom;
-        document.getElementById('weeklyToDate').value = isoTo;
-        loadOrInitWeekRange(isoFrom, isoTo);
-        return;
-      }
+    // Keep any edits for the previously selected week before changing cycles.
+    commitActiveWeekToDraft();
+    draftWeeklyCycle = document.getElementById('weekCycleSelect').value;
+    const defaultRange = weekCycleDefaultRange(draftWeeklyCycle);
+    if (defaultRange) {
+      selectWeeklyDateRange(defaultRange.from, defaultRange.to);
+    } else {
+      selectWeeklyDateRange('', '');
     }
+  }
 
-    renderWeeklyEditorUI();
+  function shiftWeeklyDateRange(direction) {
+    if (direction !== 1 && direction !== -1) return;
+    const currentFrom = document.getElementById('weeklyFromDate').value;
+    const currentTo = document.getElementById('weeklyToDate').value;
+    const defaultRange = weekCycleDefaultRange(draftWeeklyCycle);
+    const fromVal = currentFrom || (defaultRange && defaultRange.from);
+    const toVal = currentTo || (currentFrom && addDaysToCalendarDate(currentFrom, 7)) ||
+      (defaultRange && defaultRange.to);
+    if (!fromVal || !toVal) return;
+
+    const nextFrom = addDaysToCalendarDate(fromVal, direction * 7);
+    const nextTo = addDaysToCalendarDate(toVal, direction * 7);
+    if (!nextFrom || !nextTo) return;
+    commitActiveWeekToDraft();
+    selectWeeklyDateRange(nextFrom, nextTo);
   }
 
   function onWeeklyDateRangeChange() {
     commitActiveWeekToDraft();
     const fromVal = document.getElementById('weeklyFromDate').value;
-    const toVal = document.getElementById('weeklyToDate').value;
+    let toVal = document.getElementById('weeklyToDate').value;
 
+    // Both fields remain independently editable; only fill an empty end date.
     if (fromVal && !toVal) {
-      const d = new Date(fromVal + 'T00:00:00');
-      d.setDate(d.getDate() + 7);
-      const autoTo = formatISO(d);
-      document.getElementById('weeklyToDate').value = autoTo;
-      loadOrInitWeekRange(fromVal, autoTo);
-      return;
+      toVal = addDaysToCalendarDate(fromVal, 7);
+      document.getElementById('weeklyToDate').value = toVal;
     }
-
     loadOrInitWeekRange(fromVal, toVal);
   }
 
@@ -2998,24 +3077,27 @@
       activeEditingWeekId = match.id;
       activeWeekTopics = match.topics.length
         ? JSON.parse(JSON.stringify(match.topics))
-        : [{ id: 'wt-' + Date.now(), name: '', status: '' }];
+        : [{ id: `wt-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, name: '', status: '' }];
     } else {
-      activeEditingWeekId = 'week-' + Date.now();
-      activeWeekTopics = [{ id: 'wt-' + Date.now(), name: '', status: '' }];
+      activeEditingWeekId = `week-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      activeWeekTopics = [{ id: `wt-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, name: '', status: '' }];
     }
 
     renderWeeklyEditorUI();
   }
 
   function startAnotherWeekEntry() {
+    const currentFrom = document.getElementById('weeklyFromDate').value;
+    const currentTo = document.getElementById('weeklyToDate').value;
     commitActiveWeekToDraft();
-    activeEditingWeekId = null;
-    activeWeekFromDate = '';
-    activeWeekToDate = '';
-    activeWeekTopics = [];
-    document.getElementById('weeklyFromDate').value = '';
-    document.getElementById('weeklyToDate').value = '';
-    renderWeeklyEditorUI();
+    const defaultRange = weekCycleDefaultRange(draftWeeklyCycle);
+    const nextFrom = currentFrom ? addDaysToCalendarDate(currentFrom, 7) : defaultRange?.from;
+    const nextTo = currentTo ? addDaysToCalendarDate(currentTo, 7) : defaultRange?.to;
+    if (nextFrom && nextTo) {
+      selectWeeklyDateRange(nextFrom, nextTo);
+    } else {
+      selectWeeklyDateRange('', '');
+    }
   }
 
   function addWeeklyTopicRow() {
@@ -3048,17 +3130,11 @@
       return;
     }
     const weekIndex = draftWeeks.findIndex(week =>
-      (activeEditingWeekId && week.id === activeEditingWeekId) ||
-      (week.fromDate === activeWeekFromDate && week.toDate === activeWeekToDate)
+      week.fromDate === activeWeekFromDate && week.toDate === activeWeekToDate
     );
     if (weekIndex > -1) draftWeeks.splice(weekIndex, 1);
-    activeEditingWeekId = null;
-    activeWeekFromDate = '';
-    activeWeekToDate = '';
-    activeWeekTopics = [];
-    document.getElementById('weeklyFromDate').value = '';
-    document.getElementById('weeklyToDate').value = '';
-    renderWeeklyEditorUI();
+    // Clear the entry, but leave its dates selected so the date fields stay usable.
+    selectWeeklyDateRange(activeWeekFromDate, activeWeekToDate);
     showToast(weekIndex > -1 ? 'Weekly progress removed' : 'Week entry cleared');
   }
 
@@ -4079,5 +4155,5 @@
   initStorage();
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6b69bc2ccdecaa8',t:'MTc5NzUxNzY0NQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6b69bc2ccdecaa8',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
